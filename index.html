@@ -67,7 +67,6 @@
     .search-row input { flex: 1; }
     .btn-cam { width: auto; padding: 0 16px; margin-top: 0; background: #1E1B4B; color: white; font-size: 20px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    /* CANLI KAMERA KUTUSU */
     #kamera-kutusu { display: none; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #000; position: relative; }
     #qr-reader { width: 100%; }
     #qr-reader video { width: 100% !important; border-radius: 10px 10px 0 0; }
@@ -421,7 +420,6 @@
       });
     }
 
-    // Okuma anında hafif bip sesi
     function bipSesiCal() {
       try {
         var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -669,8 +667,8 @@
         html += "</div>";
 
         html += "<div class='matrix-legend'>";
-        html += "<span><span class='legend-dot' style='background:#10B981;'></span>Reyonda Var</span>";
-        html += "<span><span class='legend-dot' style='background:#4F46E5;'></span>Sadece Depoda</span>";
+        html += "<span><span class='legend-dot' style='background:#10B981;'></span>Reyon / Lokasyonsuz</span>";
+        html += "<span><span class='legend-dot' style='background:#4F46E5;'></span>Sadece Lokasyonda</span>";
         html += "<span><span class='legend-dot' style='background:#9CA3AF;'></span>Tükendi</span>";
         html += "</div>";
 
@@ -682,10 +680,10 @@
           var altYazi = "Yok";
           if (b.reyonAdet > 0) {
             tileCls = "tile-reyon";
-            altYazi = "R:" + b.reyonAdet + " D:" + b.depoAdet;
+            altYazi = b.depoAdet > 0 ? ("T:" + b.toplamStok + " L:" + b.depoAdet) : ("Stok:" + b.toplamStok);
           } else if (b.depoAdet > 0) {
             tileCls = "tile-depo";
-            altYazi = "Depo:" + b.depoAdet;
+            altYazi = "Lok:" + b.depoAdet;
           }
           if (b.seciliMi) otoSecIndex = i;
           html += "<div id='tile-" + i + "' class='size-tile " + tileCls + "' onclick='bedenSec(" + i + ")'>" + b.numara + "<small>" + altYazi + "</small></div>";
@@ -709,12 +707,15 @@
       if (seciliTile) seciliTile.classList.add("selected");
 
       var b = aktifBedenler[idx];
-      var reyonTxt = b.reyonAdet > 0 ? "<span style='color:#10B981;'>Reyon: " + b.reyonAdet + "</span>" : "<span style='color:#EF4444;'>Reyon: " + b.reyonAdet + "</span>";
+      var digerAdet = b.reyonAdet;
+      var digerTxt = digerAdet > 0
+        ? "<span style='color:#10B981;'>Diğer: " + digerAdet + "</span>"
+        : "<span style='color:#EF4444;'>Diğer: " + digerAdet + "</span>";
 
       var html = "<div class='size-detail-box'>";
       html += "<div class='size-header'>";
       html += "<div><span class='size-num'>No: " + b.numara + "</span> <span style='font-size:11px; color:var(--text-muted); margin-left:6px;'>" + b.barkod + "</span></div>";
-      html += "<div class='size-counts'><span>Toplam: " + b.toplamStok + "</span> | " + reyonTxt + " | <span style='color:#4F46E5;'>Depo: " + b.depoAdet + "</span></div>";
+      html += "<div class='size-counts'><span>Toplam: " + b.toplamStok + "</span> | <span style='color:#4F46E5;'>Lokasyonlu: " + b.depoAdet + "</span> | " + digerTxt + "</div>";
       html += "</div>";
 
       if (b.lokasyonlar.length > 0) {
@@ -725,8 +726,10 @@
           html += "<button class='btn-raftan-al' onclick='raftanAlOnay(\"" + b.barkod + "\", \"" + b.numara + "\", \"" + l.depo + "\", \"" + l.lokasyon + "\")'>🗑️ Raftan Al</button>";
           html += "</div>";
         }
+      } else if (b.toplamStok > 0) {
+        html += "<div style='font-size:12px; color:var(--text-muted);'>Lokasyon kaydı yok (Reyonda veya lokasyonsuz depoda olabilir).</div>";
       } else {
-        html += "<div style='font-size:12px; color:var(--text-muted);'>Bu numara depo lokasyonlarında kayıtlı değil.</div>";
+        html += "<div style='font-size:12px; color:var(--text-muted);'>Stok ve lokasyon kaydı yok.</div>";
       }
       html += "</div>";
       document.getElementById("secili-beden-detay").innerHTML = html;
