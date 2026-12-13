@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Novada Stok &amp; Lokasyon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #4F46E5; --danger: #EF4444; --success: #10B981; --warning: #F59E0B;
+      --bg: #F3F4F6; --card-bg: #FFFFFF; --sub-bg: #F9FAFB; --text-main: #1F2937;
+      --text-muted: #6B7280; --border: #E5E7EB; --input-bg: #F9FAFB;
+      --hero-bg: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 100%); --hero-border: #C7D2FE;
+    }
+    body.dark-mode {
+      --bg: #0F172A; --card-bg: #1E293B; --sub-bg: #0F172A; --text-main: #F1F5F9;
+      --text-muted: #94A3B8; --border: #334155; --input-bg: #0F172A;
+      --hero-bg: linear-gradient(135deg, #1E293B 0%, #312E81 100%); --hero-border: #4338CA;
+    }
+
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text-main); padding-bottom: 70px; transition: background-color 0.2s, color 0.2s; }
+
+    .header { background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%); color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15); }
+    .header-left { display: flex; flex-direction: column; cursor: pointer; }
+    .header-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; letter-spacing: -0.2px; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .header-dev { text-align: right; line-height: 1.15; }
+    .header-dev-label { font-size: 8px; text-transform: uppercase; letter-spacing: 0.7px; color: #C7D2FE; display: block; }
+    .header-dev-name { font-size: 11px; font-weight: 700; color: #FDE047; }
+    .btn-icon-top { background: rgba(255,255,255,0.16); color: white; border: 1px solid rgba(255,255,255,0.28); padding: 6px 9px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .nav-wrapper { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 0 2px; display: none; }
+    .nav { display: flex; max-width: 700px; margin: auto; }
+    .nav button { flex: 1; padding: 12px 4px; background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .nav button span { font-size: 18px; }
+    .nav button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+    .container { padding: 16px 12px; max-width: 640px; margin: auto; }
+    .page { display: none; background: var(--card-bg); padding: 20px 16px; border-radius: 14px; box-shadow: 0 8px 20px -5px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+    .page.active { display: block; animation: fadeIn 0.22s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 10px; color: var(--text-muted); font-size: 13px; font-weight: 600; }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .role-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 10px; }
+    .role-card { border: 2px solid var(--border); border-radius: 14px; padding: 20px 16px; text-align: left; cursor: pointer; transition: all 0.2s; background: var(--sub-bg); display: flex; align-items: center; gap: 16px; }
+    .role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.1); }
+    .role-card.satis { border-color: #10B981; }
+    .role-card.depo { border-color: #4F46E5; }
+    .role-icon { font-size: 36px; line-height: 1; }
+    .role-info h3 { margin: 0 0 4px 0; font-size: 17px; font-weight: 800; }
+    .role-info p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    .staff-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; color: #10B981; }
+    .staff-change { background: var(--card-bg); border: 1px solid rgba(16,185,129,0.45); color: #10B981; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    .recent-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .recent-chip { background: var(--sub-bg); border: 1px solid var(--border); color: var(--text-main); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .recent-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .search-row { display: flex; gap: 8px; }
+    .search-row input { flex: 1; }
+    .btn-cam { width: auto; padding: 0 16px; margin-top: 0; background: #1E1B4B; color: white; font-size: 20px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* CANLI KAMERA KUTUSU */
+    #kamera-kutusu { display: none; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #000; position: relative; }
+    #qr-reader { width: 100%; }
+    #qr-reader video { width: 100% !important; border-radius: 10px 10px 0 0; }
+    .cam-hint { text-align: center; color: #E5E7EB; font-size: 11px; padding: 6px; background: #111827; }
+
+    .model-pick-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-top: 8px; background: var(--sub-bg); cursor: pointer; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; }
+    .model-pick-card:hover { border-color: var(--primary); }
+    .model-pick-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .model-pick-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .model-pick-price { font-size: 14px; font-weight: 800; color: #10B981; white-space: nowrap; margin-left: 10px; }
+
+    .product-hero { background: var(--hero-bg); border: 1px solid var(--hero-border); border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .product-brand { font-size: 11px; font-weight: 800; color: #818CF8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .product-name { font-size: 18px; font-weight: 800; color: var(--text-main); margin: 2px 0 8px 0; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: var(--sub-bg); color: var(--text-main); border: 1px solid var(--border); }
+    .badge-model { background: #DBEAFE; color: #1E40AF; border: none; }
+    .badge-magaza { background: #2563EB; color: white; border: none; }
+    .badge-outlet { background: #EA580C; color: white; border: none; }
+    .badge-smk { background: #7C3AED; color: white; border: none; }
+    .badge-indirim { background: #DC2626; color: white; border: none; }
+    .price-box { display: flex; align-items: baseline; gap: 10px; }
+    .price-new { font-size: 22px; font-weight: 800; color: #10B981; }
+    .price-old { font-size: 14px; color: var(--text-muted); text-decoration: line-through; }
+
+    .matrix-legend { display: flex; gap: 12px; font-size: 11px; color: var(--text-muted); margin-top: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+    .size-matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; }
+    .size-tile { padding: 10px 4px; border-radius: 9px; text-align: center; font-weight: 800; font-size: 14px; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; user-select: none; }
+    .size-tile small { display: block; font-size: 9px; font-weight: 600; margin-top: 2px; opacity: 0.85; }
+    .tile-reyon { background: rgba(16,185,129,0.14); color: #059669; border-color: rgba(16,185,129,0.35); }
+    body.dark-mode .tile-reyon { color: #34D399; }
+    .tile-depo { background: rgba(79,70,229,0.14); color: #4F46E5; border-color: rgba(79,70,229,0.35); }
+    body.dark-mode .tile-depo { color: #818CF8; }
+    .tile-yok { background: var(--sub-bg); color: var(--text-muted); border-color: var(--border); text-decoration: line-through; opacity: 0.6; }
+    .size-tile.selected { border-color: #F59E0B !important; transform: scale(1.05); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+
+    .size-detail-box { margin-top: 14px; border: 2px solid var(--primary); border-radius: 12px; padding: 14px; background: var(--sub-bg); animation: fadeIn 0.2s ease; }
+    .size-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+    .size-num { font-size: 16px; font-weight: 800; background: var(--primary); color: white; padding: 4px 12px; border-radius: 6px; }
+    .size-counts { font-size: 12px; font-weight: 700; display: flex; gap: 8px; }
+    .lok-row { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; margin-top: 8px; font-size: 12px; }
+    .btn-raftan-al { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+    .undo-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1F2937; color: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: space-between; gap: 14px; z-index: 9999; width: calc(100% - 36px); max-width: 520px; font-size: 13px; border: 1px solid #374151; }
+    .btn-undo { background: #FDE047; color: #1E1B4B; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
+
+    h2 { margin-top: 0; font-size: 19px; margin-bottom: 14px; font-weight: 700; }
+    .form-group { margin-bottom: 13px; }
+    label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-muted); }
+    .hint { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 10px; line-height: 1.4; }
+
+    input, textarea, select { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-size: 14px; background-color: var(--input-bg); color: var(--text-main); transition: all 0.2s; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-main { background-color: var(--primary); color: white; }
+    .btn-success { background-color: var(--success); color: white; }
+    .btn-warning { background-color: var(--warning); color: white; }
+    .btn-danger { background-color: var(--danger); color: white; }
+    .btn-purple { background-color: #7C3AED; color: white; }
+    .btn-blue { background-color: #2563EB; color: white; }
+    .btn-excel { background-color: #107C41; color: white; border: 2px solid #0B5E31; }
+
+    .button-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .button-group .btn { flex: 1; min-width: 135px; }
+
+    .result-box { margin-top: 16px; padding: 14px; border-radius: 8px; background-color: var(--sub-bg); border: 1px solid var(--border); display: none; text-align: center; font-size: 14px; }
+    .table-wrapper { overflow-x: auto; margin-top: 16px; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card-bg); color: var(--text-main); }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background-color: var(--sub-bg); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 10px; }
+
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; background: var(--sub-bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--border); }
+    .filter-grid .form-group { margin-bottom: 0; }
+
+    .action-tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--sub-bg); padding: 4px; border-radius: 10px; flex-wrap: wrap; border: 1px solid var(--border); }
+    .action-tab { flex: 1; min-width: 22%; padding: 9px 2px; text-align: center; font-weight: 700; font-size: 11px; color: var(--text-muted); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .action-tab.active-ekle, .action-tab.active-filtre { background: rgba(16,185,129,0.18); color: #059669; }
+    .action-tab.active-cikar, .action-tab.active-eksik { background: rgba(245,158,11,0.18); color: #D97706; }
+    .action-tab.active-bosalt, .action-tab.active-olu { background: rgba(124,58,237,0.18); color: #7C3AED; }
+    .action-tab.active-transfer, .action-tab.active-stokyeri { background: rgba(37,99,235,0.18); color: #2563EB; }
+
+    .action-content { display: none; padding: 14px; border-radius: 10px; animation: fadeIn 0.2s ease; background: var(--card-bg); border: 1px solid var(--border); border-left-width: 4px; }
+    .action-content.active { display: block; }
+    #content-ekle, #content-filtre { border-left-color: #10B981; }
+    #content-cikar, #content-eksik { border-left-color: #F59E0B; }
+    #content-bosalt, #content-olu { border-left-color: #7C3AED; }
+    #content-transfer, #content-stokyeri { border-left-color: #2563EB; }
+
+    .giant-display { font-size: 32px; font-weight: 800; text-align: center; padding: 30px 10px; border-radius: 12px; margin-top: 15px; background-color: var(--sub-bg); color: var(--text-muted); border: 3px solid var(--border); min-height: 120px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-transform: uppercase; line-height: 1.1; }
+    .giant-success { background-color: #ECFDF5; color: #047857; border-color: #34D399; }
+    .giant-error { background-color: #FEF2F2; color: #B91C1C; border-color: #F87171; font-size: 36px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left" onclick="anaEkranaDon()">
+      <div class="header-title">📍 Novada Stok &amp; Lokasyon</div>
+    </div>
+    <div class="header-right">
+      <button id="btn-theme" class="btn-icon-top" title="Karanlık / Aydınlık Mod" onclick="temaDegistir()">🌙</button>
+      <button id="btn-home" class="btn-icon-top" style="display:none;" onclick="anaEkranaDon()">🏠 Menü</button>
+      <div class="header-dev">
+        <span class="header-dev-label">Developed by</span>
+        <span class="header-dev-name">Burak Önemli</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPO / YÖNETİM ÜST MENÜSÜ -->
+  <div id="depo-nav-wrapper" class="nav-wrapper">
+    <div class="nav">
+      <button id="nav-online" class="active" onclick="changePage('online')" style="color:#059669;"><span>⚡</span>Online</button>
+      <button id="nav-analiz" onclick="changePage('analiz')"><span>📈</span>Analiz</button>
+      <button id="nav-lokasyon" onclick="changePage('lokasyon')"><span>📦</span>Lokasyon İşlemleri</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- 0. GİRİŞ ROL SEÇİM EKRANI -->
+    <div id="page-rol-secim" class="page active">
+      <h2 style="text-align:center; margin-bottom:6px;">Hoş Geldiniz</h2>
+      <span class="hint" style="text-align:center;">Lütfen kullanım modunuzu seçin:</span>
+      <div class="role-grid">
+        <div class="role-card satis" onclick="modSec('satis')">
+          <div class="role-icon">🛍️</div>
+          <div class="role-info">
+            <h3 style="color:#10B981;">Satış Danışmanı</h3>
+            <p>Canlı kamera, barkod veya isimle ürün sorgula; beden matrisinden stokları görüp raftan ürün düş.</p>
+          </div>
+        </div>
+        <div class="role-card depo" onclick="modSec('depo')">
+          <div class="role-icon">📦</div>
+          <div class="role-info">
+            <h3 style="color:#4F46E5;">Depo &amp; Yönetim</h3>
+            <p>Online Seri Mod, Akıllı Analiz / Excel, Lokasyon Ekleme ve Raf Transferi. (PIN Gerektirir)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0B. SATIŞ DANIŞMANI EKRANI (CANLI KAMERA) -->
+    <div id="page-satis" class="page">
+      <div class="staff-bar">
+        <span>👤 Personel: <strong id="personel-ad-goster">-</strong></span>
+        <button class="staff-change" onclick="personelAdiSor(true)">Değiştir</button>
+      </div>
+
+      <h2 style="color:#10B981; margin-bottom:10px;">🛍️ Ürün &amp; Stok Sorgula</h2>
+      <div class="form-group">
+        <label>Barkod, Stok Kodu veya Model Adı:</label>
+        <div class="search-row">
+          <input type="text" id="satis-ara-input" placeholder="Okutun veya yazın (Örn: Samba, B75806)" onkeypress="if(event.keyCode==13) satisAra();">
+          <button class="btn-cam" title="Canlı Barkod Tarayıcı" onclick="kameraToggle()">📷</button>
+        </div>
+        <div id="son-aramalar-alani" class="recent-wrap"></div>
+      </div>
+
+      <div id="kamera-kutusu">
+        <div class="cam-hint">Barkodu çerçevenin içine tutun — otomatik okur</div>
+        <div id="qr-reader"></div>
+        <button class="btn btn-danger" style="margin:0; border-radius:0;" onclick="kameraKapat()">✖ Kamerayı Kapat</button>
+      </div>
+
+      <button class="btn btn-success" onclick="satisAra()">🔍 Ürünü Getir</button>
+      <div id="satis-sonuc"></div>
+    </div>
+
+    <!-- 1. ONLİNE PANEL -->
+    <div id="page-online-panel" class="page">
+      <h2 style="margin-bottom:10px; color:#10B981;">⚡ Online Seri Mod</h2>
+      <span class="hint" style="color:#EF4444; font-weight:700;">ONAY SORMADAN silinir!</span>
+      <div class="form-group"><input type="text" id="online-barkod" placeholder="Barkodu okut..." onkeypress="if(event.keyCode==13) seriOkut();" style="font-size: 18px; padding: 15px; text-align:center; border-color:#10B981;"></div>
+      <div id="online-ekran" class="giant-display">BARKODU<br>OKUTUN</div>
+      <div id="online-son-islem" style="text-align:center; margin-top:15px; color:var(--text-muted); font-size:13px; font-weight:600;"></div>
+    </div>
+
+    <!-- 2. DEPO / YÖNETİM GİRİŞ (1234) -->
+    <div id="page-admin-login" class="page">
+      <h2>Depo &amp; Yönetim Girişi</h2>
+      <div class="form-group"><label>PIN Kodu:</label><input type="password" id="admin-pin" placeholder="••••" onkeypress="if(event.keyCode==13) adminGirisYap();"></div>
+      <button class="btn btn-main" onclick="adminGirisYap()">Giriş Yap</button>
+    </div>
+
+    <!-- 3. ANALİZ PANELİ -->
+    <div id="page-analiz-panel" class="page">
+      <h2>📈 Akıllı Mağaza Analizi</h2>
+      <div class="filter-grid">
+        <div class="form-group"><label>Marka:</label>
+          <input type="text" id="ortak-marka" placeholder="Tümü..." list="marka-list">
+          <datalist id="marka-list"><option value="NIKE"><option value="ADIDAS"><option value="PUMA"><option value="SKECHERS"><option value="VANS"></datalist>
+        </div>
+        <div class="form-group"><label>Stok Yeri:</label>
+          <input type="text" id="ortak-stokyeri" placeholder="Tümü..." list="stokyeri-list">
+          <datalist id="stokyeri-list">
+            <option value="SPORJİNAL NOVADA OUTLET">
+            <option value="SPORJİNAL NOVADA MAĞAZA">
+            <option value="SPORJİNAL NOVADA SMK">
+          </datalist>
+        </div>
+        <div class="form-group"><label>Ürün Grubu:</label>
+          <select id="ortak-grup">
+            <option value="TÜMÜ">Tümü</option>
+            <option value="AYAKKABI">Ayakkabı</option>
+            <option value="TEKSTİL">Tekstil</option>
+            <option value="AKSESUAR">Aksesuar</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-tabs">
+        <div id="tab-filtre" class="action-tab active-filtre" onclick="switchAnaliz('filtre')">🔎 FİLTRELE</div>
+        <div id="tab-eksik" class="action-tab" onclick="switchAnaliz('eksik')">🛒 EKSİK BUL</div>
+        <div id="tab-olu" class="action-tab" onclick="switchAnaliz('olu')">⏳ ÖLÜ STOK</div>
+        <div id="tab-stokyeri" class="action-tab" onclick="switchAnaliz('stokyeri')">🏢 STOK YERİ</div>
+      </div>
+
+      <div id="content-filtre" class="action-content active">
+        <h3 style="margin-top:0; font-size:14px; color:#10B981;">Akıllı Reyon Dizilimi</h3>
+        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
+          <div class="form-group"><label>Depo:</label><select id="filtre-depo"></select></div>
+          <div class="form-group"><label>Lokasyon:</label><input type="text" id="filtre-lokasyon" placeholder="Tümü"></div>
+        </div>
+        <div class="form-group">
+          <label>İndirim Durumu:</label>
+          <select id="filtre-indirim">
+            <option value="TÜMÜ">Fark Etmez</option>
+            <option value="INDIRIMLI" selected>🔥 Sadece İndirimli</option>
+            <option value="INDIRIMSIZ">✨ İndirimsiz (Yeni Sezon)</option>
+          </select>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-success" onclick="filtreliListeGetir(false)">Ekranda Göster</button>
+          <button class="btn btn-excel" onclick="filtreliListeGetir(true)">📥 Excel İndir</button>
+        </div>
+        <div id="filtre-sonuc"></div>
+      </div>
+
+      <div id="content-eksik" class="action-content">
+        <h3 style="margin-top:0; font-size:14px; color:#F59E0B;">Reyon Eksiklerini Bul</h3>
+        <div class="form-group"><label>Hangi Depoya Bakılsın?:</label><select id="eksik-depo"></select></div>
+        <div class="button-group">
+          <button class="btn btn-warning" onclick="eksikTamamlamaGetir(false)">Ekranda Göster</button>
+          <button class="btn btn-excel" onclick="eksikTamamlamaGetir(true)">📥 Excel İndir</button>
+        </div>
+        <div id="eksik-sonuc"></div>
+      </div>
+
+      <div id="content-olu" class="action-content">
+        <h3 style="margin-top:0; font-size:14px; color:#7C3AED;">Unutulan Stok Radarı</h3>
+        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
+          <div class="form-group"><label>Depo:</label><select id="olu-depo"></select></div>
+          <div class="form-group"><label>Lokasyon:</label><input type="text" id="olu-lokasyon" placeholder="Tümü"></div>
+        </div>
+        <div class="form-group">
+          <label>Kaç Gündür Hareketsiz?:</label>
+          <input type="number" id="olu-gun" value="20" min="1">
+        </div>
+        <div class="button-group">
+          <button class="btn btn-purple" onclick="oluStokGetir(false)">Ekranda Göster</button>
+          <button class="btn btn-excel" onclick="oluStokGetir(true)">📥 Excel İndir</button>
+        </div>
+        <div id="olu-sonuc"></div>
+      </div>
+
+      <div id="content-stokyeri" class="action-content">
+        <h3 style="margin-top:0; font-size:14px; color:#2563EB;">🏢 Hata ve Stok Yeri Yakalama</h3>
+        <div class="form-group"><label>Depo Seçimi:</label><select id="ozel-depo"></select></div>
+        <div class="form-group"><label>Filtrelenecek Stok Yeri:</label>
+          <select id="ozel-hedef">
+            <option value="TÜMÜ">Tümü (Filtresiz Getir)</option>
+            <option value="SPORJİNAL NOVADA MAĞAZA">SPORJİNAL NOVADA MAĞAZA</option>
+            <option value="SPORJİNAL NOVADA OUTLET">SPORJİNAL NOVADA OUTLET</option>
+            <option value="SPORJİNAL NOVADA SMK">SPORJİNAL NOVADA SMK</option>
+            <option value="-" style="color:#DC2626; font-weight:bold;">- (Sistemde Olmayan / Stokta Yok)</option>
+          </select>
+        </div>
+        <div class="button-group">
+          <button class="btn btn-blue" onclick="ozelStokRaporuGetir(false)">Ekranda Göster</button>
+          <button class="btn btn-excel" onclick="ozelStokRaporuGetir(true)">📥 Excel İndir</button>
+        </div>
+        <div id="ozel-stok-sonuc" style="margin-top:15px;"></div>
+      </div>
+    </div>
+
+    <!-- 4. LOKASYON İŞLEMLERİ PANELİ -->
+    <div id="page-lokasyon-panel" class="page">
+      <h2>📦 Lokasyon İşlemleri Paneli</h2>
+      <div class="admin-card">
+        <div class="form-group" style="display:flex; gap:10px; align-items:flex-end;">
+          <div style="flex:1;"><label>Depo Adı (Kaynak):</label><select id="kayit-depo" style="margin-bottom:0;" onchange="lokasyonlariGetir()"></select></div>
+          <button class="btn" style="width:auto; padding:11px 13px; background-color:var(--sub-bg); color:var(--text-main); border:1px solid var(--border);" onclick="yeniDepoEkle()">➕</button>
+        </div>
+        <div class="form-group" style="margin-bottom:14px;"><label>Lokasyon (Kaynak):</label><input type="text" id="kayit-lokasyon" list="lokasyon-listesi" placeholder="Yazın..." autocomplete="off"><datalist id="lokasyon-listesi"></datalist></div>
+      </div>
+      <div class="action-tabs">
+        <div id="tab-ekle" class="action-tab active-ekle" onclick="switchAction('ekle')">📥 EKLE</div>
+        <div id="tab-cikar" class="action-tab" onclick="switchAction('cikar')">📤 ÇIKAR</div>
+        <div id="tab-transfer" class="action-tab" onclick="switchAction('transfer')">🔄 TRANSFER</div>
+        <div id="tab-bosalt" class="action-tab" onclick="switchAction('bosalt')">⚠️ BOŞALT</div>
+      </div>
+      <div id="content-ekle" class="action-content active">
+        <textarea id="kayit-barkodlar" rows="3" placeholder="Eklenecek barkodları okutun..."></textarea>
+        <button class="btn btn-success" onclick="kaydet()">➕ Sistemi Güncelle</button>
+      </div>
+      <div id="content-cikar" class="action-content">
+        <textarea id="kismi-barkodlar" rows="3" placeholder="Çıkarılacak barkodları okutun..."></textarea>
+        <button class="btn btn-warning" onclick="kismiCikar()">➖ Seçilenleri Çıkar</button>
+      </div>
+      <div id="content-transfer" class="action-content">
+        <span class="hint">Yukarıdaki <b>Kaynak Depo &amp; Lokasyon</b>'dan aşağıdaki yeni rafa tek hamlede taşıyın.</span>
+        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
+          <div class="form-group"><label>Hedef Depo:</label><select id="transfer-hedef-depo"></select></div>
+          <div class="form-group"><label>Hedef Lokasyon:</label><input type="text" id="transfer-hedef-lokasyon" placeholder="Örn: B-04"></div>
+        </div>
+        <textarea id="transfer-barkodlar" rows="3" placeholder="Sadece seçili ürünleri taşımak için okutun (TÜM RAFI taşımak için boş bırakın)..."></textarea>
+        <button class="btn btn-blue" onclick="rafTransferYap()">🔄 Hedef Rafa Taşı</button>
+      </div>
+      <div id="content-bosalt" class="action-content">
+        <button class="btn btn-danger" onclick="topluSilOnay()">🗑️ Komple Boşalt</button>
+      </div>
+      <div id="kayit-mesaj" style="margin-top:15px; font-weight: 600; text-align:center; font-size:14px; min-height:20px;"></div>
+    </div>
+
+  </div>
+
+  <!-- GERİ AL (UNDO) BİLDİRİM ÇUBUĞU -->
+  <div id="undo-toast" class="undo-toast">
+    <span id="undo-mesaj">Ürün raftan düşüldü.</span>
+    <button class="btn-undo" onclick="geriAlTetikle()">↩️ Geri Al</button>
+  </div>
+
+  <script>
+    // ---------------- APPS SCRIPT API KÖPRÜSÜ ----------------
+    var API_URL = "https://script.google.com/macros/s/AKfycbx4HjZoTakHmByLbikUDFNKE9ACiozQrrnelPLG9IZFanvoaz_x2mk_5nCbZgg4p-NE/exec";
+
+    function apiCall(fn, args) {
+      return fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ fn: fn, args: args || [] })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res.ok) throw new Error(res.error || "Sunucu hatası");
+        return res.data;
+      });
+    }
+
+    // Okuma anında hafif bip sesi
+    function bipSesiCal() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 1100;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(function() { osc.stop(); ctx.close(); }, 110);
+      } catch (e) {}
+    }
+
+    var globalAdminLogged = false;
+    var sonSatisArama = "";
+    var sonSilinenVeri = null;
+    var undoTimer = null;
+    var aktifBedenler = [];
+    var html5QrCode = null;
+    var kameraAktif = false;
+
+    function loadingHtml(mesaj) {
+      return "<div class='loading-box'><div class='spinner'></div><span>" + mesaj + "</span></div>";
+    }
+
+    // ---------------- KARANLIK MOD ----------------
+    function temaYukle() {
+      if (localStorage.getItem("novada_tema") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.getElementById("btn-theme").innerText = "☀️";
+      }
+    }
+    function temaDegistir() {
+      var isDark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("novada_tema", isDark ? "dark" : "light");
+      document.getElementById("btn-theme").innerText = isDark ? "☀️" : "🌙";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      temaYukle();
+      sonAramalariCiz();
+      apiCall("depolariGetir").then(function(liste) {
+        depolariDoldur(liste);
+        if (liste.length > 0) lokasyonlariGetir();
+      }).catch(function(err) { console.error(err); });
+
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("mod") === "satis") {
+        modSec("satis");
+      }
+    });
+
+    // ---------------- CANLI KAMERA BARKOD OKUYUCU ----------------
+    function kameraToggle() {
+      if (kameraAktif) kameraKapat();
+      else kameraAc();
+    }
+
+    function kameraAc() {
+      var kutu = document.getElementById("kamera-kutusu");
+      kutu.style.display = "block";
+      kameraAktif = true;
+
+      var formats = [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.CODE_39
+      ];
+
+      try {
+        html5QrCode = new Html5Qrcode("qr-reader", { formatsToSupport: formats, verbose: false });
+        html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 15,
+            qrbox: function(viewfinderWidth, viewfinderHeight) {
+              return {
+                width: Math.min(280, Math.floor(viewfinderWidth * 0.85)),
+                height: Math.min(120, Math.floor(viewfinderHeight * 0.45))
+              };
+            },
+            aspectRatio: 1.5
+          },
+          function(decodedText) {
+            bipSesiCal();
+            kameraKapat();
+            document.getElementById("satis-ara-input").value = decodedText;
+            satisAra(decodedText);
+          },
+          function() {}
+        ).catch(function(err) {
+          alert("Kamera başlatılamadı. Tarayıcıdan kamera izni verdiğinizden emin olun.\n" + err);
+          kameraKapat();
+        });
+      } catch (e) {
+        alert("Kamera modülü hatası: " + e);
+        kameraKapat();
+      }
+    }
+
+    function kameraKapat() {
+      kameraAktif = false;
+      document.getElementById("kamera-kutusu").style.display = "none";
+      if (html5QrCode) {
+        var inst = html5QrCode;
+        html5QrCode = null;
+        inst.stop().then(function() { inst.clear(); }).catch(function() {});
+      }
+    }
+
+    // ---------------- SON ARAMALAR ----------------
+    function sonAramaEkle(stokKodu, etiket) {
+      try {
+        var liste = JSON.parse(localStorage.getItem("novada_son_aramalar") || "[]");
+        liste = liste.filter(function(item) { return item.kod !== stokKodu; });
+        liste.unshift({ kod: stokKodu, ad: etiket });
+        if (liste.length > 5) liste = liste.slice(0, 5);
+        localStorage.setItem("novada_son_aramalar", JSON.stringify(liste));
+        sonAramalariCiz();
+      } catch (e) {}
+    }
+
+    function sonAramalariCiz() {
+      var alan = document.getElementById("son-aramalar-alani");
+      if (!alan) return;
+      try {
+        var liste = JSON.parse(localStorage.getItem("novada_son_aramalar") || "[]");
+        if (liste.length === 0) { alan.innerHTML = ""; return; }
+        var html = "";
+        for (var i = 0; i < liste.length; i++) {
+          html += "<span class='recent-chip' onclick='satisAra(\"" + liste[i].kod + "\")'>🕒 " + liste[i].ad + "</span>";
+        }
+        alan.innerHTML = html;
+      } catch (e) {}
+    }
+
+    // ---------------- PERSONEL İSMİ ----------------
+    function personelAdiGetir() { return localStorage.getItem("magaza_personel_adi") || ""; }
+    function personelAdiSor(zorunluDegistir) {
+      var mevcut = personelAdiGetir();
+      if (!mevcut || zorunluDegistir) {
+        var girilen = prompt("Adınız Soyadınız (Geçmiş işlemlerde görünmesi için):", mevcut);
+        if (girilen && girilen.trim() !== "") localStorage.setItem("magaza_personel_adi", girilen.trim());
+      }
+      var guncel = personelAdiGetir();
+      document.getElementById("personel-ad-goster").innerText = guncel !== "" ? guncel : "Belirtilmedi";
+    }
+
+    // ---------------- ROL VE EKRAN YÖNETİMİ ----------------
+    function tumSayfalariGizle() {
+      var sayfalar = document.getElementsByClassName('page');
+      for (var i = 0; i < sayfalar.length; i++) sayfalar[i].classList.remove('active');
+    }
+
+    function anaEkranaDon() {
+      kameraKapat();
+      tumSayfalariGizle();
+      document.getElementById('depo-nav-wrapper').style.display = 'none';
+      document.getElementById('btn-home').style.display = 'none';
+      document.getElementById('page-rol-secim').classList.add('active');
+    }
+
+    function modSec(mod) {
+      kameraKapat();
+      tumSayfalariGizle();
+      document.getElementById('btn-home').style.display = 'inline-block';
+      if (mod === 'satis') {
+        document.getElementById('depo-nav-wrapper').style.display = 'none';
+        document.getElementById('page-satis').classList.add('active');
+        personelAdiSor(false);
+        setTimeout(function() { document.getElementById('satis-ara-input').focus(); }, 100);
+      } else {
+        if (!globalAdminLogged) {
+          document.getElementById('depo-nav-wrapper').style.display = 'none';
+          document.getElementById('page-admin-login').classList.add('active');
+          setTimeout(function() { document.getElementById('admin-pin').focus(); }, 100);
+        } else {
+          document.getElementById('depo-nav-wrapper').style.display = 'block';
+          changePage('online');
+        }
+      }
+    }
+
+    // ---------------- SATIŞ DANIŞMANI & BEDEN MATRİSİ ----------------
+    function stokYeriBadgeSinifi(stokYeri) {
+      var s = (stokYeri || "").toUpperCase();
+      if (s.indexOf("OUTLET") !== -1) return "badge-outlet";
+      if (s.indexOf("MAĞAZA") !== -1 || s.indexOf("MAGAZA") !== -1) return "badge-magaza";
+      if (s.indexOf("SMK") !== -1) return "badge-smk";
+      return "";
+    }
+
+    function satisAra(ozelDeger) {
+      var inp = document.getElementById('satis-ara-input');
+      var deger = ozelDeger ? ozelDeger : inp.value.trim();
+      if (deger === "") return;
+      if (ozelDeger) inp.value = ozelDeger;
+      sonSatisArama = deger;
+
+      var sonucDiv = document.getElementById('satis-sonuc');
+      sonucDiv.innerHTML = loadingHtml("Ürün ve stoklar taranıyor...");
+
+      apiCall("satisUrunAra", [deger]).then(function(res) {
+        if (!res.bulundu) {
+          sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444; font-weight:700;'>" + res.mesaj + "</div>";
+          return;
+        }
+
+        if (res.tip === "liste") {
+          var lHtml = "<div style='margin-top:14px; font-size:12px; font-weight:700; color:var(--primary);'>Birden fazla model bulundu (" + res.liste.length + " adet), incelemek istediğinize dokunun:</div>";
+          for (var k = 0; k < res.liste.length; k++) {
+            var m = res.liste[k];
+            lHtml += "<div class='model-pick-card' onclick='satisAra(\"" + m.stokKodu + "\")'>";
+            lHtml += "<div><div class='model-pick-title'>" + m.marka + " " + m.stokAdi + "</div>";
+            lHtml += "<div class='model-pick-sub'>Kod: <b>" + m.stokKodu + "</b> • Model: " + m.modelBilgisi + " • " + m.stokYeri + "</div></div>";
+            lHtml += "<div class='model-pick-price'>" + m.satisFiyat + " TL &rsaquo;</div>";
+            lHtml += "</div>";
+          }
+          sonucDiv.innerHTML = lHtml;
+          return;
+        }
+
+        var u = res.urun;
+        aktifBedenler = res.bedenler;
+        sonAramaEkle(u.stokKodu, u.stokAdi.substring(0, 16));
+
+        var indirimBadge = u.indirimOrani > 0 ? "<span class='badge badge-indirim'>%" + u.indirimOrani + " İNDİRİM</span>" : "";
+        var eskiFiyatHtml = u.indirimOrani > 0 ? "<span class='price-old'>" + u.reguleFiyat + " TL</span>" : "";
+        var sySinif = stokYeriBadgeSinifi(u.stokYeri);
+
+        var html = "<div class='product-hero'>";
+        html += "<div class='product-brand'>" + u.marka + " • " + u.stokKodu + "</div>";
+        html += "<div class='product-name'>" + u.stokAdi + "</div>";
+        html += "<div class='badge-row'>";
+        html += "<span class='badge badge-model'>📌 Model: " + u.modelBilgisi + "</span>";
+        html += "<span class='badge " + sySinif + "'>🏢 " + u.stokYeri + "</span>";
+        html += indirimBadge;
+        html += "</div>";
+        html += "<div class='price-box'><span class='price-new'>" + u.satisFiyat + " TL</span>" + eskiFiyatHtml + "</div>";
+        html += "</div>";
+
+        html += "<div class='matrix-legend'>";
+        html += "<span><span class='legend-dot' style='background:#10B981;'></span>Reyonda Var</span>";
+        html += "<span><span class='legend-dot' style='background:#4F46E5;'></span>Sadece Depoda</span>";
+        html += "<span><span class='legend-dot' style='background:#9CA3AF;'></span>Tükendi</span>";
+        html += "</div>";
+
+        html += "<div class='size-matrix'>";
+        var otoSecIndex = -1;
+        for (var i = 0; i < aktifBedenler.length; i++) {
+          var b = aktifBedenler[i];
+          var tileCls = "tile-yok";
+          var altYazi = "Yok";
+          if (b.reyonAdet > 0) {
+            tileCls = "tile-reyon";
+            altYazi = "R:" + b.reyonAdet + " D:" + b.depoAdet;
+          } else if (b.depoAdet > 0) {
+            tileCls = "tile-depo";
+            altYazi = "Depo:" + b.depoAdet;
+          }
+          if (b.seciliMi) otoSecIndex = i;
+          html += "<div id='tile-" + i + "' class='size-tile " + tileCls + "' onclick='bedenSec(" + i + ")'>" + b.numara + "<small>" + altYazi + "</small></div>";
+        }
+        html += "</div>";
+        html += "<div id='secili-beden-detay'></div>";
+
+        sonucDiv.innerHTML = html;
+        if (otoSecIndex !== -1) bedenSec(otoSecIndex);
+        else if (aktifBedenler.length === 1) bedenSec(0);
+        inp.select();
+      }).catch(function(err) {
+        sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Bağlantı hatası: " + err.message + "</div>";
+      });
+    }
+
+    function bedenSec(idx) {
+      var tiles = document.getElementsByClassName("size-tile");
+      for (var t = 0; t < tiles.length; t++) tiles[t].classList.remove("selected");
+      var seciliTile = document.getElementById("tile-" + idx);
+      if (seciliTile) seciliTile.classList.add("selected");
+
+      var b = aktifBedenler[idx];
+      var reyonTxt = b.reyonAdet > 0 ? "<span style='color:#10B981;'>Reyon: " + b.reyonAdet + "</span>" : "<span style='color:#EF4444;'>Reyon: " + b.reyonAdet + "</span>";
+
+      var html = "<div class='size-detail-box'>";
+      html += "<div class='size-header'>";
+      html += "<div><span class='size-num'>No: " + b.numara + "</span> <span style='font-size:11px; color:var(--text-muted); margin-left:6px;'>" + b.barkod + "</span></div>";
+      html += "<div class='size-counts'><span>Toplam: " + b.toplamStok + "</span> | " + reyonTxt + " | <span style='color:#4F46E5;'>Depo: " + b.depoAdet + "</span></div>";
+      html += "</div>";
+
+      if (b.lokasyonlar.length > 0) {
+        for (var j = 0; j < b.lokasyonlar.length; j++) {
+          var l = b.lokasyonlar[j];
+          html += "<div class='lok-row'>";
+          html += "<div>📍 <b>" + l.depo + "</b> &rsaquo; <strong style='color:var(--primary);'>" + l.lokasyon + "</strong> <span style='color:var(--text-muted);'>(" + l.adet + " Ad.)</span></div>";
+          html += "<button class='btn-raftan-al' onclick='raftanAlOnay(\"" + b.barkod + "\", \"" + b.numara + "\", \"" + l.depo + "\", \"" + l.lokasyon + "\")'>🗑️ Raftan Al</button>";
+          html += "</div>";
+        }
+      } else {
+        html += "<div style='font-size:12px; color:var(--text-muted);'>Bu numara depo lokasyonlarında kayıtlı değil.</div>";
+      }
+      html += "</div>";
+      document.getElementById("secili-beden-detay").innerHTML = html;
+    }
+
+    function raftanAlOnay(barkod, numara, depo, lokasyon) {
+      var personel = personelAdiGetir();
+      if (confirm("No: " + numara + "\n" + depo + " > " + lokasyon + "\n\nBu ürünü raftan aldınız mı? Sistemden 1 adet düşülecek.")) {
+        apiCall("satisRaftanAl", [barkod, depo, lokasyon, personel]).then(function(cevap) {
+          if (cevap.basarili) {
+            sonSilinenVeri = { barkod: barkod, numara: numara, depo: depo, lokasyon: lokasyon, personel: personel };
+            undoGoster("No: " + numara + " (" + lokasyon + ") düşüldü.");
+          } else {
+            alert(cevap.mesaj);
+          }
+          if (sonSatisArama) satisAra(sonSatisArama);
+        }).catch(function(err) { alert("Hata: " + err.message); });
+      }
+    }
+
+    function undoGoster(mesaj) {
+      var toast = document.getElementById("undo-toast");
+      document.getElementById("undo-mesaj").innerText = mesaj;
+      toast.style.display = "flex";
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(function() {
+        toast.style.display = "none";
+        sonSilinenVeri = null;
+      }, 8000);
+    }
+
+    function geriAlTetikle() {
+      if (!sonSilinenVeri) return;
+      var v = sonSilinenVeri;
+      sonSilinenVeri = null;
+      document.getElementById("undo-toast").style.display = "none";
+      if (undoTimer) clearTimeout(undoTimer);
+
+      apiCall("satisGeriAl", [v.barkod, v.depo, v.lokasyon, v.personel]).then(function(cevap) {
+        alert(cevap.mesaj);
+        if (sonSatisArama) satisAra(sonSatisArama);
+      }).catch(function(err) { alert("Hata: " + err.message); });
+    }
+
+    // ---------------- DEPO & YÖNETİM ----------------
+    function indirExcel(veriDizisi, dosyaAdi) {
+      var csv = '\uFEFF';
+      for (var i = 0; i < veriDizisi.length; i++) {
+        var satir = veriDizisi[i].map(function(hucre) { return '"' + String(hucre).replace(/"/g, '""') + '"'; });
+        csv += satir.join(';') + '\n';
+      }
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = dosyaAdi + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function seriOkut() {
+      var input = document.getElementById('online-barkod'); var barkod = input.value.trim(); if (barkod === "") return;
+      var ekran = document.getElementById('online-ekran'); ekran.className = 'giant-display'; ekran.innerHTML = '<div class="spinner"></div>';
+      input.value = ""; input.focus();
+      apiCall("onlineSeriCikis", [barkod]).then(function(cevap) {
+        if (cevap.bulundu) {
+          bipSesiCal();
+          ekran.className = 'giant-display giant-success';
+          ekran.innerHTML = '<span style="font-size:24px; color:#065F46;">' + cevap.depo + '</span><br><span style="font-size:60px; font-weight:800;">' + cevap.lokasyon + '</span>';
+          document.getElementById('online-son-islem').innerText = "Silinen: " + barkod + " (" + cevap.lokasyon + ")";
+        } else {
+          ekran.className = 'giant-display giant-error'; ekran.innerText = "YOK";
+          document.getElementById('online-son-islem').innerText = "Son Okutulan: " + barkod + " (Bulunamadı)";
+        }
+      }).catch(function(err) {
+        ekran.className = 'giant-display giant-error'; ekran.innerText = "HATA";
+      });
+    }
+
+    function depolariDoldur(liste) {
+      var kDepo = document.getElementById("kayit-depo"); var tDepo = document.getElementById("transfer-hedef-depo");
+      var fDepo = document.getElementById("filtre-depo"); var eDepo = document.getElementById("eksik-depo");
+      var oDepo = document.getElementById("olu-depo"); var ozDepo = document.getElementById("ozel-depo");
+
+      kDepo.innerHTML = ""; tDepo.innerHTML = ""; fDepo.innerHTML = ""; eDepo.innerHTML = ""; oDepo.innerHTML = "";
+      if (ozDepo) ozDepo.innerHTML = "";
+
+      var oAll = document.createElement('option'); oAll.value = "TÜMÜ"; oAll.innerHTML = "🌍 Tüm Depolar";
+      fDepo.appendChild(oAll.cloneNode(true)); eDepo.appendChild(oAll.cloneNode(true));
+      oDepo.appendChild(oAll.cloneNode(true)); if (ozDepo) ozDepo.appendChild(oAll.cloneNode(true));
+
+      for (var i = 0; i < liste.length; i++) {
+        var op = document.createElement('option'); op.value = liste[i]; op.innerHTML = liste[i];
+        kDepo.appendChild(op.cloneNode(true)); tDepo.appendChild(op.cloneNode(true));
+        fDepo.appendChild(op.cloneNode(true)); eDepo.appendChild(op.cloneNode(true));
+        oDepo.appendChild(op.cloneNode(true)); if (ozDepo) ozDepo.appendChild(op.cloneNode(true));
+      }
+    }
+
+    function lokasyonlariGetir() {
+      var s = document.getElementById("kayit-depo").value; var inp = document.getElementById("kayit-lokasyon");
+      inp.value = ""; inp.placeholder = "Taranıyor...";
+      apiCall("depoyaGoreLokasyonlariGetir", [s]).then(function(lst) {
+        var dl = document.getElementById("lokasyon-listesi"); dl.innerHTML = "";
+        for (var i = 0; i < lst.length; i++) { var o = document.createElement('option'); o.value = lst[i]; dl.appendChild(o); }
+        inp.placeholder = lst.length > 0 ? "Yazın..." : "Yok, yeni yazın...";
+      });
+    }
+
+    function yeniDepoEkle() {
+      var ad = prompt("YENİ Alan/Depo adını girin:");
+      if (ad && ad.trim() !== "") {
+        document.getElementById("kayit-mesaj").innerText = "Ekleniyor...";
+        apiCall("depoEkle", [ad]).then(function(yList) {
+          depolariDoldur(yList); document.getElementById("kayit-mesaj").innerText = "Eklendi!";
+          setTimeout(function() { document.getElementById("kayit-mesaj").innerText = ""; }, 2000);
+          document.getElementById("kayit-depo").value = ad.trim(); lokasyonlariGetir();
+        });
+      }
+    }
+
+    function switchAction(action) {
+      var tabs = ['ekle', 'cikar', 'transfer', 'bosalt'];
+      for (var i = 0; i < tabs.length; i++) {
+        document.getElementById('tab-' + tabs[i]).className = 'action-tab';
+        document.getElementById('content-' + tabs[i]).classList.remove('active');
+      }
+      document.getElementById('tab-' + action).classList.add('active-' + action);
+      document.getElementById('content-' + action).classList.add('active');
+      if (action === 'ekle') setTimeout(function() { document.getElementById('kayit-barkodlar').focus(); }, 100);
+      if (action === 'cikar') setTimeout(function() { document.getElementById('kismi-barkodlar').focus(); }, 100);
+      if (action === 'transfer') setTimeout(function() { document.getElementById('transfer-hedef-lokasyon').focus(); }, 100);
+    }
+
+    function switchAnaliz(action) {
+      var tabs = ['filtre', 'eksik', 'olu', 'stokyeri'];
+      for (var i = 0; i < tabs.length; i++) {
+        document.getElementById('tab-' + tabs[i]).className = 'action-tab';
+        document.getElementById('content-' + tabs[i]).classList.remove('active');
+      }
+      document.getElementById('tab-' + action).classList.add('active-' + action);
+      document.getElementById('content-' + action).classList.add('active');
+    }
+
+    function changePage(pageId) {
+      tumSayfalariGizle();
+      var butonlar = document.querySelectorAll('.nav button'); for (var j = 0; j < butonlar.length; j++) butonlar[j].classList.remove('active');
+      document.getElementById('page-' + pageId + '-panel').classList.add('active');
+      document.getElementById('nav-' + pageId).classList.add('active');
+      if (pageId === 'online') setTimeout(function() { document.getElementById('online-barkod').focus(); }, 100);
+    }
+
+    function adminGirisYap() {
+      var pin = document.getElementById('admin-pin').value;
+      if (pin === "1234") {
+        globalAdminLogged = true;
+        document.getElementById('admin-pin').value = "";
+        document.getElementById('depo-nav-wrapper').style.display = 'block';
+        lokasyonlariGetir();
+        changePage('online');
+      } else { alert("Hatalı PIN!"); }
+    }
+
+    function filtreliListeGetir(excelMi) {
+      var depo = document.getElementById("filtre-depo").value; var lokasyon = document.getElementById("filtre-lokasyon").value;
+      var indirimTipi = document.getElementById("filtre-indirim").value; var marka = document.getElementById("ortak-marka").value;
+      var grup = document.getElementById("ortak-grup").value;
+      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
+
+      var resDiv = document.getElementById("filtre-sonuc");
+      resDiv.innerHTML = loadingHtml("Filtreleniyor...");
+
+      apiCall("getFiltreliStok", [depo, lokasyon, indirimTipi, marka, grup, stokYeri, excelMi]).then(function(data) {
+        if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Ürün bulunamadı.</div>"; return; }
+        if (excelMi) {
+          indirExcel(data, "Filtreli_Liste"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
+        } else {
+          var html = "<span class='hint' style='color:#10B981; font-weight:600; text-align:right;'>İlk " + data.length + " sonuç</span>";
+          html += "<div class='table-wrapper'><table><tr><th>Ürün &amp; Adres</th><th>İnd. / Fiyat</th></tr>";
+          for (var i = 0; i < data.length; i++) {
+            html += "<tr><td><b>" + data[i].model + "</b> <span style='color:var(--text-muted)'>(No: " + data[i].beden + ")</span><br><span style='color:#10B981; font-weight:600; font-size:11px;'>📍 " + data[i].bulunduguYer + "</span></td><td><span style='color:#EF4444; font-weight:bold;'>" + data[i].indirim + "</span><br>" + data[i].fiyat + "</td></tr>";
+          }
+          html += "</table></div>"; resDiv.innerHTML = html;
+        }
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+    }
+
+    function eksikTamamlamaGetir(excelMi) {
+      var depo = document.getElementById("eksik-depo").value; var marka = document.getElementById("ortak-marka").value;
+      var grup = document.getElementById("ortak-grup").value;
+      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
+
+      var resDiv = document.getElementById("eksik-sonuc");
+      resDiv.innerHTML = loadingHtml("Reyon eksikleri analiz ediliyor...");
+
+      apiCall("getEksikTamamlama", [depo, marka, grup, stokYeri, excelMi]).then(function(data) {
+        if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>Reyonda eksik yok.</div>"; return; }
+        if (excelMi) {
+          indirExcel(data, "Reyon_Eksikleri"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
+        } else {
+          var html = "<span class='hint' style='color:#F59E0B; font-weight:600; text-align:right;'>İlk " + data.length + " eksik</span>";
+          html += "<div class='table-wrapper'><table><tr><th>Ürün / Beden</th><th>Durum</th><th>Alınacak Yer</th></tr>";
+          for (var i = 0; i < data.length; i++) {
+            var reyonDurumu = data[i].reyonAdet < 0 ? "<b style='color:#7C3AED'>STOKTA YOK (" + data[i].reyonAdet + ")</b>" : "<b style='color:#EF4444'>BİTMİŞ (0)</b>";
+            html += "<tr><td><b>" + data[i].model + "</b><br><span style='color:var(--text-muted)'>No: " + data[i].beden + "</span></td><td>Reyon: " + reyonDurumu + "<br>Depo: <b style='color:#10B981'>" + data[i].depoAdet + " Ad.</b></td><td style='font-size:10px;'>" + data[i].yerler + "</td></tr>";
+          }
+          html += "</table></div>"; resDiv.innerHTML = html;
+        }
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+    }
+
+    function oluStokGetir(excelMi) {
+      var gun = document.getElementById("olu-gun").value; var seciliDepo = document.getElementById("olu-depo").value;
+      var seciliLokasyon = document.getElementById("olu-lokasyon").value; var marka = document.getElementById("ortak-marka").value;
+      var grup = document.getElementById("ortak-grup").value;
+      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
+
+      if (!gun || gun < 1) { alert("Gün sayısı girin."); return; }
+
+      var resDiv = document.getElementById("olu-sonuc");
+      resDiv.innerHTML = loadingHtml("Ölü stok taranıyor...");
+
+      apiCall("getOluStok", [gun, seciliDepo, seciliLokasyon, marka, grup, stokYeri, excelMi]).then(function(data) {
+        if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>Ölü stok yok.</div>"; return; }
+        if (excelMi) {
+          indirExcel(data, "Olu_Stok_Raporu"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
+        } else {
+          var html = "<span class='hint' style='color:#7C3AED; font-weight:600; text-align:right;'>İlk " + data.length + " sonuç</span>";
+          html += "<div class='table-wrapper'><table><tr><th>Ürün / Beden</th><th>Bekleme &amp; Yer</th></tr>";
+          for (var i = 0; i < data.length; i++) {
+            html += "<tr><td><b>" + data[i].model + "</b><br><span style='color:var(--text-muted)'>No: " + data[i].beden + "</span> <span style='color:#EF4444; font-weight:bold;'>" + data[i].indirim + "</span></td><td><b style='color:#7C3AED;'>" + data[i].gun + " Gündür</b><br><span style='font-size:10px;'>" + data[i].adres + "</span></td></tr>";
+          }
+          html += "</table></div>"; resDiv.innerHTML = html;
+        }
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+    }
+
+    function ozelStokRaporuGetir(excelMi) {
+      var depo = document.getElementById("ozel-depo").value;
+      var hedef = document.getElementById("ozel-hedef").value;
+      var resDiv = document.getElementById("ozel-stok-sonuc");
+      resDiv.innerHTML = loadingHtml("Stok yeri taranıyor...");
+
+      apiCall("getOzelStokRaporu", [depo, hedef, excelMi]).then(function(data) {
+        if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444; font-weight:bold;'>Bu kritere uygun ürün bulunamadı.</div>"; return; }
+        if (excelMi) {
+          indirExcel(data, "StokYeri_Analizi");
+          resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981; font-weight:bold;'>✅ Excel İndirildi!</div>";
+        } else {
+          var html = "<div class='table-wrapper'><table><tr><th>Ürün / Beden</th><th>Sistem Stoğu</th><th>Okutulan Yer</th></tr>";
+          for (var i = 0; i < data.length; i++) {
+            var stokRenk = data[i].stok <= 0 ? "color:#EF4444;" : "color:#10B981;";
+            var stokMetin = data[i].stok <= 0 ? "YOK (" + data[i].stok + ")" : data[i].stok + " Adet";
+            html += "<tr><td><b style='font-size:12px;'>" + data[i].model + "</b><br>No: " + data[i].beden + "<br><span style='font-size:10px; color:var(--text-muted);'>" + data[i].barkod + "</span></td>";
+            html += "<td><b style='" + stokRenk + "'>" + stokMetin + "</b><br><span style='font-size:10px;'>" + data[i].stokYeri + "</span></td>";
+            html += "<td style='font-size:11px;'>" + data[i].adres + "</td></tr>";
+          }
+          html += "</table></div>";
+          resDiv.innerHTML = html;
+        }
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+    }
+
+    function kaydet() {
+      var barkodMetni = document.getElementById('kayit-barkodlar').value; var depo = document.getElementById('kayit-depo').value; var lokasyon = document.getElementById('kayit-lokasyon').value;
+      if (barkodMetni.trim() === "" || depo.trim() === "" || lokasyon.trim() === "") return;
+      var mesajKutusu = document.getElementById('kayit-mesaj'); mesajKutusu.style.color = "#10B981"; mesajKutusu.innerText = "Ekleniyor...";
+      apiCall("lokasyonEkle", [barkodMetni.split(/[\n\s,]+/), depo, lokasyon]).then(function(mesaj) {
+        mesajKutusu.innerText = mesaj; document.getElementById('kayit-barkodlar').value = ""; document.getElementById('kayit-barkodlar').focus();
+        setTimeout(function() { mesajKutusu.innerText = ""; }, 3000); lokasyonlariGetir();
+      });
+    }
+
+    function kismiCikar() {
+      var barkodMetni = document.getElementById('kismi-barkodlar').value; var depo = document.getElementById('kayit-depo').value; var lokasyon = document.getElementById('kayit-lokasyon').value;
+      if (barkodMetni.trim() === "" || depo.trim() === "" || lokasyon.trim() === "") return;
+      var mesajKutusu = document.getElementById('kayit-mesaj'); mesajKutusu.style.color = "#F59E0B"; mesajKutusu.innerText = "Çıkarılıyor...";
+      apiCall("kismiTopluSil", [barkodMetni.split(/[\n\s,]+/), depo, lokasyon]).then(function(mesaj) {
+        mesajKutusu.innerText = mesaj; document.getElementById('kismi-barkodlar').value = ""; document.getElementById('kismi-barkodlar').focus();
+        setTimeout(function() { mesajKutusu.innerText = ""; }, 3000);
+      });
+    }
+
+    function rafTransferYap() {
+      var kDepo = document.getElementById('kayit-depo').value;
+      var kLok = document.getElementById('kayit-lokasyon').value.trim();
+      var hDepo = document.getElementById('transfer-hedef-depo').value;
+      var hLok = document.getElementById('transfer-hedef-lokasyon').value.trim();
+      var barkodMetni = document.getElementById('transfer-barkodlar').value.trim();
+
+      if (kLok === "" || hLok === "") { alert("Lütfen hem Kaynak hem Hedef Lokasyonu girin."); return; }
+
+      var barkodDizisi = barkodMetni !== "" ? barkodMetni.split(/[\n\s,]+/) : [];
+      var onayMesaji = barkodDizisi.length === 0
+        ? (kDepo + " > " + kLok + " rafındaki TÜM ÜRÜNLER\n" + hDepo + " > " + hLok + " rafına taşınacak. Emin misiniz?")
+        : ("Okutulan ürünler " + hDepo + " > " + hLok + " rafına taşınacak. Onaylıyor musunuz?");
+
+      if (confirm(onayMesaji)) {
+        var mesajKutusu = document.getElementById('kayit-mesaj');
+        mesajKutusu.style.color = "#2563EB";
+        mesajKutusu.innerText = "Transfer ediliyor...";
+        apiCall("rafTransferEt", [kDepo, kLok, hDepo, hLok, barkodDizisi]).then(function(mesaj) {
+          mesajKutusu.innerText = mesaj;
+          document.getElementById('transfer-barkodlar').value = "";
+          setTimeout(function() { mesajKutusu.innerText = ""; }, 4000);
+          lokasyonlariGetir();
+        });
+      }
+    }
+
+    function topluSilOnay() {
+      var depo = document.getElementById('kayit-depo').value; var lokasyon = document.getElementById('kayit-lokasyon').value;
+      if (depo.trim() === "" || lokasyon.trim() === "") return;
+      if (confirm("TÜM ÜRÜNLER SİLİNECEK!")) {
+        var mesajKutusu = document.getElementById('kayit-mesaj'); mesajKutusu.style.color = "#EF4444"; mesajKutusu.innerText = "Boşaltılıyor...";
+        apiCall("topluLokasyonSil", [depo, lokasyon]).then(function(mesaj) {
+          mesajKutusu.innerText = mesaj; setTimeout(function() { mesajKutusu.innerText = ""; }, 4000); lokasyonlariGetir();
+        });
+      }
+    }
+  </script>
+</body>
+</html>
