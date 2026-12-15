@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Novada Stok">
   <title>Novada Stok &amp; Lokasyon</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234338CA'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23FDE047' font-family='Arial,sans-serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234338CA'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23FDE047' font-family='Arial,sans-serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -58,6 +61,7 @@
 
     .staff-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; color: #10B981; }
     .staff-change { background: var(--card-bg); border: 1px solid rgba(16,185,129,0.45); color: #10B981; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .update-bar { font-size: 11px; color: var(--text-muted); text-align: right; margin: -8px 0 12px 0; }
 
     .recent-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .recent-chip { background: var(--sub-bg); border: 1px solid var(--border); color: var(--text-main); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
@@ -145,11 +149,12 @@
     .filter-grid .form-group { margin-bottom: 0; }
 
     .action-tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--sub-bg); padding: 4px; border-radius: 10px; flex-wrap: wrap; border: 1px solid var(--border); }
-    .action-tab { flex: 1; min-width: 22%; padding: 9px 2px; text-align: center; font-weight: 700; font-size: 11px; color: var(--text-muted); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+    .action-tab { flex: 1; min-width: 18%; padding: 9px 2px; text-align: center; font-weight: 700; font-size: 11px; color: var(--text-muted); border-radius: 6px; cursor: pointer; transition: all 0.2s; }
     .action-tab.active-ekle, .action-tab.active-filtre { background: rgba(16,185,129,0.18); color: #059669; }
     .action-tab.active-cikar, .action-tab.active-eksik { background: rgba(245,158,11,0.18); color: #D97706; }
     .action-tab.active-bosalt, .action-tab.active-olu { background: rgba(124,58,237,0.18); color: #7C3AED; }
     .action-tab.active-transfer, .action-tab.active-stokyeri { background: rgba(37,99,235,0.18); color: #2563EB; }
+    .action-tab.active-icerik { background: rgba(79,70,229,0.18); color: #4F46E5; }
 
     .action-content { display: none; padding: 14px; border-radius: 10px; animation: fadeIn 0.2s ease; background: var(--card-bg); border: 1px solid var(--border); border-left-width: 4px; }
     .action-content.active { display: block; }
@@ -157,6 +162,7 @@
     #content-cikar, #content-eksik { border-left-color: #F59E0B; }
     #content-bosalt, #content-olu { border-left-color: #7C3AED; }
     #content-transfer, #content-stokyeri { border-left-color: #2563EB; }
+    #content-icerik { border-left-color: #4F46E5; }
 
     .giant-display { font-size: 32px; font-weight: 800; text-align: center; padding: 30px 10px; border-radius: 12px; margin-top: 15px; background-color: var(--sub-bg); color: var(--text-muted); border: 3px solid var(--border); min-height: 120px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-transform: uppercase; line-height: 1.1; }
     .giant-success { background-color: #ECFDF5; color: #047857; border-color: #34D399; }
@@ -206,7 +212,7 @@
           <div class="role-icon">📦</div>
           <div class="role-info">
             <h3 style="color:#4F46E5;">Depo &amp; Yönetim</h3>
-            <p>Online Seri Mod, Akıllı Analiz / Excel, Lokasyon Ekleme ve Raf Transferi. (PIN Gerektirir)</p>
+            <p>Online Seri Mod, Akıllı Analiz / Excel, Lokasyon Ekleme, Raf İçeriği ve Transfer. (PIN Gerektirir)</p>
           </div>
         </div>
       </div>
@@ -217,6 +223,9 @@
       <div class="staff-bar">
         <span>👤 Personel: <strong id="personel-ad-goster">-</strong></span>
         <button class="staff-change" onclick="personelAdiSor(true)">Değiştir</button>
+      </div>
+      <div class="update-bar">
+        🕒 Veri Güncelleme: <strong id="son-guncelleme-saat">Yükleniyor...</strong>
       </div>
 
       <h2 style="color:#10B981; margin-bottom:10px;">🛍️ Ürün &amp; Stok Sorgula</h2>
@@ -369,6 +378,7 @@
       <div class="action-tabs">
         <div id="tab-ekle" class="action-tab active-ekle" onclick="switchAction('ekle')">📥 EKLE</div>
         <div id="tab-cikar" class="action-tab" onclick="switchAction('cikar')">📤 ÇIKAR</div>
+        <div id="tab-icerik" class="action-tab" onclick="switchAction('icerik')">🔍 İÇERİK</div>
         <div id="tab-transfer" class="action-tab" onclick="switchAction('transfer')">🔄 TRANSFER</div>
         <div id="tab-bosalt" class="action-tab" onclick="switchAction('bosalt')">⚠️ BOŞALT</div>
       </div>
@@ -379,6 +389,11 @@
       <div id="content-cikar" class="action-content">
         <textarea id="kismi-barkodlar" rows="3" placeholder="Çıkarılacak barkodları okutun..."></textarea>
         <button class="btn btn-warning" onclick="kismiCikar()">➖ Seçilenleri Çıkar</button>
+      </div>
+      <div id="content-icerik" class="action-content">
+        <span class="hint">Yukarıda seçili <b>Depo &amp; Lokasyon</b> içindeki tüm kayıtlı barkodları listeler.</span>
+        <button class="btn btn-main" onclick="rafIcerigiGetir()">🔍 Raf İçeriğini Göster</button>
+        <div id="raf-icerik-sonuc" style="margin-top:12px;"></div>
       </div>
       <div id="content-transfer" class="action-content">
         <span class="hint">Yukarıdaki <b>Kaynak Depo &amp; Lokasyon</b>'dan aşağıdaki yeni rafa tek hamlede taşıyın.</span>
@@ -463,10 +478,19 @@
     document.addEventListener("DOMContentLoaded", function() {
       temaYukle();
       sonAramalariCiz();
+
       apiCall("depolariGetir").then(function(liste) {
         depolariDoldur(liste);
         if (liste.length > 0) lokasyonlariGetir();
       }).catch(function(err) { console.error(err); });
+
+      apiCall("getSonGuncelleme").then(function(tarih) {
+        var el = document.getElementById("son-guncelleme-saat");
+        if (el) el.innerText = tarih;
+      }).catch(function() {
+        var el = document.getElementById("son-guncelleme-saat");
+        if (el) el.innerText = "-";
+      });
 
       var params = new URLSearchParams(window.location.search);
       if (params.get("mod") === "satis") {
@@ -654,6 +678,7 @@
         var indirimBadge = u.indirimOrani > 0 ? "<span class='badge badge-indirim'>%" + u.indirimOrani + " İNDİRİM</span>" : "";
         var eskiFiyatHtml = u.indirimOrani > 0 ? "<span class='price-old'>" + u.reguleFiyat + " TL</span>" : "";
         var sySinif = stokYeriBadgeSinifi(u.stokYeri);
+        var fiyatMetni = (u.satisFiyat === "-" || u.satisFiyat === "") ? "Fiyat Bilgisi Yok" : (u.satisFiyat + " TL");
 
         var html = "<div class='product-hero'>";
         html += "<div class='product-brand'>" + u.marka + " • " + u.stokKodu + "</div>";
@@ -663,7 +688,7 @@
         html += "<span class='badge " + sySinif + "'>🏢 " + u.stokYeri + "</span>";
         html += indirimBadge;
         html += "</div>";
-        html += "<div class='price-box'><span class='price-new'>" + u.satisFiyat + " TL</span>" + eskiFiyatHtml + "</div>";
+        html += "<div class='price-box'><span class='price-new'>" + fiyatMetni + "</span>" + eskiFiyatHtml + "</div>";
         html += "</div>";
 
         html += "<div class='matrix-legend'>";
@@ -852,7 +877,7 @@
     }
 
     function switchAction(action) {
-      var tabs = ['ekle', 'cikar', 'transfer', 'bosalt'];
+      var tabs = ['ekle', 'cikar', 'icerik', 'transfer', 'bosalt'];
       for (var i = 0; i < tabs.length; i++) {
         document.getElementById('tab-' + tabs[i]).className = 'action-tab';
         document.getElementById('content-' + tabs[i]).classList.remove('active');
@@ -991,6 +1016,31 @@
           resDiv.innerHTML = html;
         }
       }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+    }
+
+    function rafIcerigiGetir() {
+      var depo = document.getElementById('kayit-depo').value;
+      var lok = document.getElementById('kayit-lokasyon').value.trim();
+      if (!lok) { alert("Lütfen bir lokasyon yazın."); return; }
+      var div = document.getElementById('raf-icerik-sonuc');
+      div.innerHTML = loadingHtml("Raf içeriği taranıyor...");
+
+      apiCall("getRafIcerigi", [depo, lok]).then(function(liste) {
+        if (!liste || liste.length === 0) {
+          div.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Bu rafta kayıtlı ürün yok.</div>";
+          return;
+        }
+        var toplam = 0;
+        var html = "<div class='table-wrapper'><table><tr><th>Barkod</th><th>Adet</th></tr>";
+        for (var i = 0; i < liste.length; i++) {
+          toplam += liste[i].adet;
+          html += "<tr><td><b>" + liste[i].barkod + "</b></td><td><b style='color:#10B981;'>" + liste[i].adet + " Ad.</b></td></tr>";
+        }
+        html += "</table></div><div style='text-align:right; font-size:12px; font-weight:700; margin-top:8px;'>Toplam: " + toplam + " Adet</div>";
+        div.innerHTML = html;
+      }).catch(function(err) {
+        div.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>";
+      });
     }
 
     function kaydet() {
