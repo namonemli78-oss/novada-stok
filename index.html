@@ -170,7 +170,196 @@
     .giant-success { background-color: #ECFDF5; color: #047857; border-color: #34D399; }
     .giant-error { background-color: #FEF2F2; color: #B91C1C; border-color: #F87171; font-size: 36px; }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
+  <!-- ADMIN PANELI BUTONU VE MODAL -->
+<button id="adminFabBtn" onclick="adminModalAc()" title="Yönetici Veri Güncelleme"
+  style="position:fixed; bottom:18px; right:18px; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,0.18); background:#1E1B4B; color:#E0E7FF; font-size:20px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.45); z-index:9998;">
+  ⚙️
+</button>
+
+<div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:440px; border-radius:16px; padding:22px; border:1px solid #334155; box-shadow:0 20px 40px rgba(0,0,0,0.6); font-family:sans-serif;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h3 style="margin:0; font-size:18px;">🔐 Yönetici Veri Güncelleme</h3>
+      <button onclick="adminModalKapat()" style="background:none; border:none; color:#94A3B8; font-size:22px; cursor:pointer;">✕</button>
+    </div>
+
+    <!-- ŞİFRE EKRANI -->
+    <div id="adminGirisAlani">
+      <label style="display:block; font-size:13px; color:#94A3B8; margin-bottom:6px;">Yönetici Şifresi</label>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Şifreyi girin"
+        style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:16px; margin-bottom:12px;">
+      <button onclick="adminGirisKontrol()"
+        style="width:100%; padding:12px; border-radius:10px; border:none; background:#4F46E5; color:#FFF; font-weight:bold; font-size:15px; cursor:pointer;">
+        Giriş Yap
+      </button>
+    </div>
+
+    <!-- DOSYA YÜKLEME EKRANI -->
+    <div id="adminYuklemeAlani" style="display:none;">
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:13px; font-weight:bold; color:#C7D2FE; margin-bottom:6px;">
+          1. Kapsamlı Stok Analizi (.xlsx) → Ürün Ana Liste
+        </label>
+        <input id="fileAnaListe" type="file" accept=".xlsx,.xls"
+          style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:13px;">
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-size:13px; font-weight:bold; color:#C7D2FE; margin-bottom:6px;">
+          2. Çok Boyutlu Analiz Pivot (.xlsx) → Model Listesi
+        </label>
+        <input id="fileModelListe" type="file" accept=".xlsx,.xls"
+          style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:13px;">
+      </div>
+
+      <button id="adminGuncelleBtn" onclick="adminDosyalariGonder()"
+        style="width:100%; padding:13px; border-radius:10px; border:none; background:#10B981; color:#06281E; font-weight:bold; font-size:15px; cursor:pointer;">
+        🚀 Tabloyu Güncelle ve Eşleştir
+      </button>
+    </div>
+
+    <div id="adminDurum" style="margin-top:14px; font-size:13px; line-height:1.5; color:#FDE68A;"></div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_API_URL = "https://script.google.com/macros/s/AKfycbx4HjZoTakHmByLbikUDFNKE9ACiozQrrnelPLG9IZFanvoaz_x2mk_5nCbZgg4p-NE/exec";
+  let aktifAdminPin = "8008";
+
+  function adminModalAc() {
+    document.getElementById("adminModal").style.display = "flex";
+    document.getElementById("adminDurum").innerText = "";
+    document.getElementById("adminPinInput").value = "";
+    document.getElementById("adminGirisAlani").style.display = "block";
+    document.getElementById("adminYuklemeAlani").style.display = "none";
+    setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
+  }
+
+  function adminModalKapat() {
+    document.getElementById("adminModal").style.display = "none";
+  }
+
+  function adminGirisKontrol() {
+    const pin = document.getElementById("adminPinInput").value.trim();
+    if (pin === "8008") {
+      aktifAdminPin = pin;
+      document.getElementById("adminGirisAlani").style.display = "none";
+      document.getElementById("adminYuklemeAlani").style.display = "block";
+      document.getElementById("adminDurum").innerText = "İki dosyayı birden veya sadece güncellemek istediğini seçebilirsin.";
+    } else {
+      document.getElementById("adminDurum").innerText = "❌ Hatalı şifre!";
+    }
+  }
+
+  function excelOku(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
+          resolve(rows);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      reader.onerror = reject;
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  async function adminDosyalariGonder() {
+    const fAna = document.getElementById("fileAnaListe").files[0];
+    const fModel = document.getElementById("fileModelListe").files[0];
+    const durum = document.getElementById("adminDurum");
+    const btn = document.getElementById("adminGuncelleBtn");
+
+    if (!fAna && !fModel) {
+      durum.innerText = "⚠️ Lütfen en az bir Excel (.xlsx) dosyası seç.";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "⏳ İşleniyor, lütfen bekle...";
+    durum.innerText = "📂 Excel dosyaları okunuyor ve sütunlar ayıklanıyor...";
+
+    try {
+      let anaVeri = null;
+      let modelVeri = null;
+
+      if (fAna) {
+        const rows = await excelOku(fAna);
+        anaVeri = [];
+        // 2. satırdan (index 1) başlar: B->A, D->B, E->C, F->D, G->E, L->F, M->G, N->H
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const barkod = (r[1] || "").toString().trim();
+          if (!barkod) continue;
+          anaVeri.push([
+            barkod,
+            (r[3] || "").toString().trim(),
+            (r[4] || "").toString().trim(),
+            (r[5] || "").toString().trim(),
+            (r[6] || "").toString().trim(),
+            (r[11] || "").toString().trim(),
+            (r[12] || "").toString().trim(),
+            (r[13] || "").toString().trim()
+          ]);
+        }
+      }
+
+      if (fModel) {
+        const rows = await excelOku(fModel);
+        modelVeri = [];
+        // 2. satırdan (index 1) başlar: C->A, F->B, H->C, K->D
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const barkod = (r[10] || "").toString().trim();
+          if (!barkod) continue;
+          modelVeri.push([
+            (r[2] || "").toString().trim(),
+            (r[5] || "").toString().trim(),
+            (r[7] || "").toString().trim(),
+            barkod
+          ]);
+        }
+      }
+
+      durum.innerText = "☁️ Google E-Tablo'ya aktarılıyor ve modeller eşleştiriliyor... (10-20 sn sürebilir)";
+
+      const resp = await fetch(ADMIN_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          fn: "adminVeriGuncelle",
+          args: [aktifAdminPin, anaVeri, modelVeri]
+        })
+      });
+
+      const json = await resp.json();
+      if (json.ok && json.data && json.data.basarili) {
+        durum.style.color = "#6EE7B7";
+        durum.innerText = json.data.mesaj;
+        document.getElementById("fileAnaListe").value = "";
+        document.getElementById("fileModelListe").value = "";
+      } else {
+        durum.style.color = "#FCA5A5";
+        durum.innerText = "❌ Hata: " + ((json.data && json.data.mesaj) || json.error || "Bilinmeyen hata");
+      }
+    } catch (err) {
+      durum.style.color = "#FCA5A5";
+      durum.innerText = "❌ Bağlantı/Okuma Hatası: " + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "🚀 Tabloyu Güncelle ve Eşleştir";
+    }
+  }
+</script>
 <body>
 
   <div class="header">
