@@ -448,7 +448,7 @@
       <div id="online-son-islem" style="text-align:center; margin-top:15px; color:var(--text-muted); font-size:13px; font-weight:600;"></div>
     </div>
 
-    <!-- 2. DEPO / YÖNETİM GİRİŞ (1234) -->
+    <!-- 2. DEPO / YÖNETİM GİRİŞ (2580) -->
     <div id="page-admin-login" class="page">
       <h2>Depo &amp; Yönetim Girişi</h2>
       <div class="form-group"><label>PIN Kodu:</label><input type="password" id="admin-pin" placeholder="••••" onkeypress="if(event.keyCode==13) adminGirisYap();"></div>
@@ -1100,7 +1100,7 @@
 
     function adminGirisYap() {
       var pin = document.getElementById('admin-pin').value;
-      if (pin === "1234") {
+      if (pin === "2580") {
         globalAdminLogged = true;
         document.getElementById('admin-pin').value = "";
         document.getElementById('depo-nav-wrapper').style.display = 'block';
