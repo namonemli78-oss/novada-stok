@@ -13,6 +13,7 @@
   <meta name="theme-color" content="#1E1B4B">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #4F46E5; --danger: #EF4444; --success: #10B981; --warning: #F59E0B;
@@ -26,7 +27,7 @@
       --hero-bg: linear-gradient(135deg, #1E293B 0%, #312E81 100%); --hero-border: #4338CA;
     }
 
-    body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text-main); padding-bottom: 70px; transition: background-color 0.2s, color 0.2s; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; padding: 0; color: var(--text-main); padding-bottom: 75px; transition: background-color 0.2s, color 0.2s; }
 
     .header { background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%); color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15); }
     .header-left { display: flex; flex-direction: column; cursor: pointer; }
@@ -62,7 +63,7 @@
     .role-info p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 
     .staff-bar { display: flex; justify-content: space-between; align-items: center; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; color: #10B981; }
-    .staff-change { background: var(--card-bg); border: 1px solid rgba(16,185,129,0.45); color: #10B981; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .staff-lock-badge { font-size: 11px; font-weight: 700; opacity: 0.9; background: rgba(16,185,129,0.14); padding: 3px 8px; border-radius: 5px; }
     .update-bar { font-size: 11px; color: var(--text-muted); text-align: right; margin: -8px 0 12px 0; }
 
     .recent-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -117,7 +118,7 @@
     .lok-row { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; margin-top: 8px; font-size: 12px; }
     .btn-raftan-al { background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    .undo-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1F2937; color: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: space-between; gap: 14px; z-index: 9999; width: calc(100% - 36px); max-width: 520px; font-size: 13px; border: 1px solid #374151; }
+    .undo-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1F2937; color: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; align-items: center; justify-content: space-between; gap: 14px; z-index: 9996; width: calc(100% - 36px); max-width: 520px; font-size: 13px; border: 1px solid #374151; }
     .btn-undo { background: #FDE047; color: #1E1B4B; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
     h2 { margin-top: 0; font-size: 19px; margin-bottom: 14px; font-weight: 700; }
@@ -170,196 +171,7 @@
     .giant-success { background-color: #ECFDF5; color: #047857; border-color: #34D399; }
     .giant-error { background-color: #FEF2F2; color: #B91C1C; border-color: #F87171; font-size: 36px; }
   </style>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 </head>
-  <!-- ADMIN PANELI BUTONU VE MODAL -->
-<button id="adminFabBtn" onclick="adminModalAc()" title="Yönetici Veri Güncelleme"
-  style="position:fixed; bottom:18px; right:18px; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,0.18); background:#1E1B4B; color:#E0E7FF; font-size:20px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.45); z-index:9998;">
-  ⚙️
-</button>
-
-<div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:440px; border-radius:16px; padding:22px; border:1px solid #334155; box-shadow:0 20px 40px rgba(0,0,0,0.6); font-family:sans-serif;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h3 style="margin:0; font-size:18px;">🔐 Yönetici Veri Güncelleme</h3>
-      <button onclick="adminModalKapat()" style="background:none; border:none; color:#94A3B8; font-size:22px; cursor:pointer;">✕</button>
-    </div>
-
-    <!-- ŞİFRE EKRANI -->
-    <div id="adminGirisAlani">
-      <label style="display:block; font-size:13px; color:#94A3B8; margin-bottom:6px;">Yönetici Şifresi</label>
-      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Şifreyi girin"
-        style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:16px; margin-bottom:12px;">
-      <button onclick="adminGirisKontrol()"
-        style="width:100%; padding:12px; border-radius:10px; border:none; background:#4F46E5; color:#FFF; font-weight:bold; font-size:15px; cursor:pointer;">
-        Giriş Yap
-      </button>
-    </div>
-
-    <!-- DOSYA YÜKLEME EKRANI -->
-    <div id="adminYuklemeAlani" style="display:none;">
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-size:13px; font-weight:bold; color:#C7D2FE; margin-bottom:6px;">
-          1. Kapsamlı Stok Analizi (.xlsx) → Ürün Ana Liste
-        </label>
-        <input id="fileAnaListe" type="file" accept=".xlsx,.xls"
-          style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:13px;">
-      </div>
-
-      <div style="margin-bottom:16px;">
-        <label style="display:block; font-size:13px; font-weight:bold; color:#C7D2FE; margin-bottom:6px;">
-          2. Çok Boyutlu Analiz Pivot (.xlsx) → Model Listesi
-        </label>
-        <input id="fileModelListe" type="file" accept=".xlsx,.xls"
-          style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:13px;">
-      </div>
-
-      <button id="adminGuncelleBtn" onclick="adminDosyalariGonder()"
-        style="width:100%; padding:13px; border-radius:10px; border:none; background:#10B981; color:#06281E; font-weight:bold; font-size:15px; cursor:pointer;">
-        🚀 Tabloyu Güncelle ve Eşleştir
-      </button>
-    </div>
-
-    <div id="adminDurum" style="margin-top:14px; font-size:13px; line-height:1.5; color:#FDE68A;"></div>
-  </div>
-</div>
-
-<script>
-  const ADMIN_API_URL = "https://script.google.com/macros/s/AKfycbx4HjZoTakHmByLbikUDFNKE9ACiozQrrnelPLG9IZFanvoaz_x2mk_5nCbZgg4p-NE/exec";
-  let aktifAdminPin = "8008";
-
-  function adminModalAc() {
-    document.getElementById("adminModal").style.display = "flex";
-    document.getElementById("adminDurum").innerText = "";
-    document.getElementById("adminPinInput").value = "";
-    document.getElementById("adminGirisAlani").style.display = "block";
-    document.getElementById("adminYuklemeAlani").style.display = "none";
-    setTimeout(() => document.getElementById("adminPinInput").focus(), 100);
-  }
-
-  function adminModalKapat() {
-    document.getElementById("adminModal").style.display = "none";
-  }
-
-  function adminGirisKontrol() {
-    const pin = document.getElementById("adminPinInput").value.trim();
-    if (pin === "8008") {
-      aktifAdminPin = pin;
-      document.getElementById("adminGirisAlani").style.display = "none";
-      document.getElementById("adminYuklemeAlani").style.display = "block";
-      document.getElementById("adminDurum").innerText = "İki dosyayı birden veya sadece güncellemek istediğini seçebilirsin.";
-    } else {
-      document.getElementById("adminDurum").innerText = "❌ Hatalı şifre!";
-    }
-  }
-
-  function excelOku(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const wb = XLSX.read(data, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" });
-          resolve(rows);
-        } catch (err) {
-          reject(err);
-        }
-      };
-      reader.onerror = reject;
-      reader.readAsArrayBuffer(file);
-    });
-  }
-
-  async function adminDosyalariGonder() {
-    const fAna = document.getElementById("fileAnaListe").files[0];
-    const fModel = document.getElementById("fileModelListe").files[0];
-    const durum = document.getElementById("adminDurum");
-    const btn = document.getElementById("adminGuncelleBtn");
-
-    if (!fAna && !fModel) {
-      durum.innerText = "⚠️ Lütfen en az bir Excel (.xlsx) dosyası seç.";
-      return;
-    }
-
-    btn.disabled = true;
-    btn.innerText = "⏳ İşleniyor, lütfen bekle...";
-    durum.innerText = "📂 Excel dosyaları okunuyor ve sütunlar ayıklanıyor...";
-
-    try {
-      let anaVeri = null;
-      let modelVeri = null;
-
-      if (fAna) {
-        const rows = await excelOku(fAna);
-        anaVeri = [];
-        // 2. satırdan (index 1) başlar: B->A, D->B, E->C, F->D, G->E, L->F, M->G, N->H
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const barkod = (r[1] || "").toString().trim();
-          if (!barkod) continue;
-          anaVeri.push([
-            barkod,
-            (r[3] || "").toString().trim(),
-            (r[4] || "").toString().trim(),
-            (r[5] || "").toString().trim(),
-            (r[6] || "").toString().trim(),
-            (r[11] || "").toString().trim(),
-            (r[12] || "").toString().trim(),
-            (r[13] || "").toString().trim()
-          ]);
-        }
-      }
-
-      if (fModel) {
-        const rows = await excelOku(fModel);
-        modelVeri = [];
-        // 2. satırdan (index 1) başlar: C->A, F->B, H->C, K->D
-        for (let i = 1; i < rows.length; i++) {
-          const r = rows[i];
-          const barkod = (r[10] || "").toString().trim();
-          if (!barkod) continue;
-          modelVeri.push([
-            (r[2] || "").toString().trim(),
-            (r[5] || "").toString().trim(),
-            (r[7] || "").toString().trim(),
-            barkod
-          ]);
-        }
-      }
-
-      durum.innerText = "☁️ Google E-Tablo'ya aktarılıyor ve modeller eşleştiriliyor... (10-20 sn sürebilir)";
-
-      const resp = await fetch(ADMIN_API_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          fn: "adminVeriGuncelle",
-          args: [aktifAdminPin, anaVeri, modelVeri]
-        })
-      });
-
-      const json = await resp.json();
-      if (json.ok && json.data && json.data.basarili) {
-        durum.style.color = "#6EE7B7";
-        durum.innerText = json.data.mesaj;
-        document.getElementById("fileAnaListe").value = "";
-        document.getElementById("fileModelListe").value = "";
-      } else {
-        durum.style.color = "#FCA5A5";
-        durum.innerText = "❌ Hata: " + ((json.data && json.data.mesaj) || json.error || "Bilinmeyen hata");
-      }
-    } catch (err) {
-      durum.style.color = "#FCA5A5";
-      durum.innerText = "❌ Bağlantı/Okuma Hatası: " + err.message;
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "🚀 Tabloyu Güncelle ve Eşleştir";
-    }
-  }
-</script>
 <body>
 
   <div class="header">
@@ -413,7 +225,7 @@
     <div id="page-satis" class="page">
       <div class="staff-bar">
         <span>👤 Personel: <strong id="personel-ad-goster">-</strong></span>
-        <button class="staff-change" onclick="personelAdiSor(true)">Değiştir</button>
+        <span class="staff-lock-badge">🔒 Kilitli</span>
       </div>
       <div class="update-bar">
         🕒 Veri Güncelleme: <strong id="son-guncelleme-saat">Yükleniyor...</strong>
@@ -448,7 +260,7 @@
       <div id="online-son-islem" style="text-align:center; margin-top:15px; color:var(--text-muted); font-size:13px; font-weight:600;"></div>
     </div>
 
-    <!-- 2. DEPO / YÖNETİM GİRİŞ (2580) -->
+    <!-- 2. DEPO / YÖNETİM GİRİŞ -->
     <div id="page-admin-login" class="page">
       <h2>Depo &amp; Yönetim Girişi</h2>
       <div class="form-group"><label>PIN Kodu:</label><input type="password" id="admin-pin" placeholder="••••" onkeypress="if(event.keyCode==13) adminGirisYap();"></div>
@@ -609,13 +421,134 @@
     <button class="btn-undo" onclick="geriAlTetikle()">↩️ Geri Al</button>
   </div>
 
+  <!-- TEK SEFERLİK PERSONEL İSİM KİLİDİ MODALI -->
+  <div id="personelKilitModal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.92); z-index:9997; align-items:center; justify-content:center; padding:18px;">
+    <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:380px; border-radius:16px; padding:24px; border:1px solid #334155; font-family:'Inter',sans-serif; box-shadow:0 20px 40px rgba(0,0,0,0.6);">
+      <h3 style="margin:0 0 8px 0; font-size:18px;">👤 Personel Kaydı</h3>
+      <p style="margin:0 0 16px 0; font-size:13px; color:#94A3B8; line-height:1.5;">
+        Adınızı ve soyadınızı bir kez girin. Bu isim cihaza kilitlenir; sonradan sadece yönetici değiştirebilir.
+      </p>
+      <input id="kilitliIsimInput" type="text" placeholder="Örn: Ahmet Yılmaz" onkeypress="if(event.keyCode==13) personelIsmiKilitle();"
+        style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:15px; margin-bottom:12px;">
+      <button onclick="personelIsmiKilitle()"
+        style="width:100%; padding:12px; border-radius:10px; border:none; background:#4F46E5; color:#FFF; font-weight:700; font-size:15px; cursor:pointer;">
+        🔒 Kaydet ve Kilitle
+      </button>
+      <div id="kilitHata" style="margin-top:10px; font-size:12px; color:#FCA5A5;"></div>
+    </div>
+  </div>
+
+  <!-- YÖNETİCİ PANELİ BUTONU VE MODAL -->
+  <button id="adminFabBtn" onclick="adminModalAc()" title="Yönetici Paneli"
+    style="position:fixed; bottom:18px; right:18px; width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,0.18); background:#1E1B4B; color:#E0E7FF; font-size:20px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.45); z-index:9998;">
+    ⚙️
+  </button>
+
+  <div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+    <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:560px; max-height:90vh; display:flex; flex-direction:column; border-radius:16px; padding:18px; border:1px solid #334155; box-shadow:0 20px 40px rgba(0,0,0,0.65); font-family:'Inter',sans-serif;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0; font-size:17px;">🔐 Yönetici Paneli</h3>
+        <button onclick="adminModalKapat()" style="background:none; border:none; color:#94A3B8; font-size:22px; cursor:pointer;">✕</button>
+      </div>
+
+      <!-- ŞİFRE EKRANI -->
+      <div id="adminGirisAlani">
+        <label style="display:block; font-size:13px; color:#94A3B8; margin-bottom:6px;">Yönetici Şifresi</label>
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Şifreyi girin" onkeypress="if(event.keyCode==13) adminGirisKontrol();"
+          style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:16px; margin-bottom:12px;">
+        <button onclick="adminGirisKontrol()"
+          style="width:100%; padding:12px; border-radius:10px; border:none; background:#4F46E5; color:#FFF; font-weight:700; font-size:15px; cursor:pointer;">
+          Giriş Yap
+        </button>
+      </div>
+
+      <!-- ANA YÖNETİCİ SEKMELERİ -->
+      <div id="adminIcerikAlani" style="display:none; overflow:hidden; flex-direction:column; flex:1;">
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px;">
+          <button id="tabBtnYukle" onclick="adminSekmeAc('yukle')" style="padding:8px 4px; border-radius:8px; border:none; background:#4F46E5; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">📤 Veri</button>
+          <button id="tabBtnIslemler" onclick="adminSekmeAc('islemler')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">📜 100 İşlem</button>
+          <button id="tabBtnSorgu" onclick="adminSekmeAc('sorgu')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">🔍 Sorgular</button>
+          <button id="tabBtnHayalet" onclick="adminSekmeAc('hayalet')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">👻 Hayalet</button>
+        </div>
+
+        <!-- SEKME 1: VERİ YÜKLE + İSİM KİLİDİ -->
+        <div id="tabYukle" style="overflow-y:auto;">
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:12px; font-weight:700; color:#C7D2FE; margin-bottom:5px;">1. Kapsamlı Stok Analizi (.xlsx) → Ürün Ana Liste</label>
+            <input id="fileAnaListe" type="file" accept=".xlsx,.xls" style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:12px;">
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:block; font-size:12px; font-weight:700; color:#C7D2FE; margin-bottom:5px;">2. Çok Boyutlu Analiz Pivot (.xlsx) → Model Listesi</label>
+            <input id="fileModelListe" type="file" accept=".xlsx,.xls" style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:12px;">
+          </div>
+          <button id="adminGuncelleBtn" onclick="adminDosyalariGonder()"
+            style="width:100%; padding:12px; border-radius:10px; border:none; background:#10B981; color:#06281E; font-weight:700; font-size:14px; cursor:pointer;">
+            🚀 Tabloyu Güncelle ve Eşleştir
+          </button>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid #334155;">
+            <div style="font-size:12px; color:#94A3B8; margin-bottom:8px;">
+              Bu cihazdaki kilitli personel: <strong id="adminMevcutIsim" style="color:#E2E8F0;">-</strong>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input id="adminYeniIsimInput" type="text" placeholder="Yeni ad soyad yaz..."
+                style="flex:1; padding:9px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:13px;">
+              <button onclick="adminCihazIsmiDegistir()"
+                style="padding:9px 11px; border-radius:8px; border:none; background:#F59E0B; color:#1E1B4B; font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap;">
+                🔓 Değiştir
+              </button>
+              <button onclick="adminCihazIsmiSifirla()" title="Cihaz kilidini sıfırla"
+                style="padding:9px 10px; border-radius:8px; border:none; background:#EF4444; color:#FFF; font-weight:700; font-size:12px; cursor:pointer;">
+                🗑️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME 2: SON 100 İŞLEM -->
+        <div id="tabIslemler" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="filtreIslemler" type="text" oninput="renderIslemler()" placeholder="Personel, barkod, ürün veya raf ara..."
+              style="flex:1; padding:9px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:13px;">
+            <button onclick="adminSekmeAc('islemler')" title="Yenile" style="padding:0 12px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; cursor:pointer;">🔄</button>
+          </div>
+          <div id="listeIslemler" style="overflow-y:auto; max-height:52vh; font-size:12px;"></div>
+        </div>
+
+        <!-- SEKME 3: SORGU GEÇMİŞİ -->
+        <div id="tabSorgu" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="filtreSorgu" type="text" oninput="renderSorgular()" placeholder="Personel, ürün veya raf ara..."
+              style="flex:1; padding:9px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:13px;">
+            <button onclick="adminSekmeAc('sorgu')" title="Yenile" style="padding:0 12px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; cursor:pointer;">🔄</button>
+          </div>
+          <div id="listeSorgu" style="overflow-y:auto; max-height:52vh; font-size:12px;"></div>
+        </div>
+
+        <!-- SEKME 4: HAYALET STOK -->
+        <div id="tabHayalet" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <input id="filtreHayalet" type="text" oninput="renderHayalet()" placeholder="Personel, barkod, ürün veya raf ara..."
+              style="flex:1; padding:9px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:13px;">
+            <button onclick="adminSekmeAc('hayalet')" title="Yenile" style="padding:0 12px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; cursor:pointer;">🔄</button>
+          </div>
+          <div id="listeHayalet" style="overflow-y:auto; max-height:52vh; font-size:12px;"></div>
+        </div>
+      </div>
+
+      <div id="adminDurum" style="margin-top:10px; font-size:12px; line-height:1.4; color:#FDE68A;"></div>
+    </div>
+  </div>
+
   <script>
     // ---------------- APPS SCRIPT API KÖPRÜSÜ ----------------
     var API_URL = "https://script.google.com/macros/s/AKfycbx4HjZoTakHmByLbikUDFNKE9ACiozQrrnelPLG9IZFanvoaz_x2mk_5nCbZgg4p-NE/exec";
+    var PERSONEL_KEY = "magaza_personel_adi";
 
     function apiCall(fn, args) {
       return fetch(API_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({ fn: fn, args: args || [] })
       })
@@ -624,6 +557,14 @@
         if (!res.ok) throw new Error(res.error || "Sunucu hatası");
         return res.data;
       });
+    }
+
+    function escHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function bipSesiCal() {
@@ -666,9 +607,47 @@
       document.getElementById("btn-theme").innerText = isDark ? "☀️" : "🌙";
     }
 
+    // ---------------- TEK SEFERLİK KİLİTLİ PERSONEL İSMİ ----------------
+    function personelAdiGetir() {
+      return (localStorage.getItem(PERSONEL_KEY) || "").trim();
+    }
+
+    function personelEkranGuncelle() {
+      var isim = personelAdiGetir();
+      var el = document.getElementById("personel-ad-goster");
+      if (el) el.innerText = isim !== "" ? isim : "Kayıtlı Değil";
+      var adminEl = document.getElementById("adminMevcutIsim");
+      if (adminEl) adminEl.innerText = isim !== "" ? isim : "Kayıtlı Değil";
+    }
+
+    function personelKilitKontrol() {
+      var isim = personelAdiGetir();
+      personelEkranGuncelle();
+      if (!isim) {
+        document.getElementById("kilitHata").innerText = "";
+        document.getElementById("kilitliIsimInput").value = "";
+        document.getElementById("personelKilitModal").style.display = "flex";
+        setTimeout(function() { document.getElementById("kilitliIsimInput").focus(); }, 100);
+      } else {
+        document.getElementById("personelKilitModal").style.display = "none";
+      }
+    }
+
+    function personelIsmiKilitle() {
+      var val = document.getElementById("kilitliIsimInput").value.trim();
+      if (val.length < 3) {
+        document.getElementById("kilitHata").innerText = "Lütfen en az 3 karakterli ad soyad girin.";
+        return;
+      }
+      localStorage.setItem(PERSONEL_KEY, val);
+      document.getElementById("personelKilitModal").style.display = "none";
+      personelEkranGuncelle();
+    }
+
     document.addEventListener("DOMContentLoaded", function() {
       temaYukle();
       sonAramalariCiz();
+      personelKilitKontrol();
 
       apiCall("depolariGetir").then(function(liste) {
         depolariDoldur(liste);
@@ -770,22 +749,10 @@
         if (liste.length === 0) { alan.innerHTML = ""; return; }
         var html = "";
         for (var i = 0; i < liste.length; i++) {
-          html += "<span class='recent-chip' onclick='satisAra(\"" + liste[i].kod + "\")'>🕒 " + liste[i].ad + "</span>";
+          html += "<span class='recent-chip' onclick='satisAra(\"" + escHtml(liste[i].kod) + "\")'>🕒 " + escHtml(liste[i].ad) + "</span>";
         }
         alan.innerHTML = html;
       } catch (e) {}
-    }
-
-    // ---------------- PERSONEL İSMİ ----------------
-    function personelAdiGetir() { return localStorage.getItem("magaza_personel_adi") || ""; }
-    function personelAdiSor(zorunluDegistir) {
-      var mevcut = personelAdiGetir();
-      if (!mevcut || zorunluDegistir) {
-        var girilen = prompt("Adınız Soyadınız (Geçmiş işlemlerde görünmesi için):", mevcut);
-        if (girilen && girilen.trim() !== "") localStorage.setItem("magaza_personel_adi", girilen.trim());
-      }
-      var guncel = personelAdiGetir();
-      document.getElementById("personel-ad-goster").innerText = guncel !== "" ? guncel : "Belirtilmedi";
     }
 
     // ---------------- ROL VE EKRAN YÖNETİMİ ----------------
@@ -809,8 +776,10 @@
       if (mod === 'satis') {
         document.getElementById('depo-nav-wrapper').style.display = 'none';
         document.getElementById('page-satis').classList.add('active');
-        personelAdiSor(false);
-        setTimeout(function() { document.getElementById('satis-ara-input').focus(); }, 100);
+        personelKilitKontrol();
+        setTimeout(function() {
+          if (personelAdiGetir()) document.getElementById('satis-ara-input').focus();
+        }, 100);
       } else {
         if (!globalAdminLogged) {
           document.getElementById('depo-nav-wrapper').style.display = 'none';
@@ -832,7 +801,31 @@
       return "";
     }
 
-    function satisAra(ozelDeger) {
+    function sessizSorguLogla(u, bedenler) {
+      try {
+        var depoBedenler = (bedenler || []).filter(function(b) { return b.depoAdet > 0; });
+        if (depoBedenler.length === 0) return;
+
+        var urunAdi = ((u.marka || "") + " " + (u.stokAdi || "")).trim();
+        var barkodlar = depoBedenler.map(function(b) { return b.barkod; }).filter(Boolean).join(",");
+        var raflar = depoBedenler.map(function(b) {
+          var rList = (b.lokasyonlar || []).map(function(l) {
+            return l.depo + ">" + l.lokasyon + "(" + l.adet + ")";
+          }).join(", ");
+          return (b.seciliMi ? "★" : "") + b.numara + ": " + rList;
+        }).join(" | ");
+
+        apiCall("sorguKaydet", [
+          personelAdiGetir() || "İsimsiz",
+          u.stokKodu || "",
+          urunAdi,
+          barkodlar,
+          raflar
+        ]).catch(function() {});
+      } catch (e) {}
+    }
+
+    function satisAra(ozelDeger, sessizYenile) {
       var inp = document.getElementById('satis-ara-input');
       var deger = ozelDeger ? ozelDeger : inp.value.trim();
       if (deger === "") return;
@@ -844,7 +837,7 @@
 
       apiCall("satisUrunAra", [deger]).then(function(res) {
         if (!res.bulundu) {
-          sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444; font-weight:700;'>" + res.mesaj + "</div>";
+          sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444; font-weight:700;'>" + escHtml(res.mesaj) + "</div>";
           return;
         }
 
@@ -852,10 +845,10 @@
           var lHtml = "<div style='margin-top:14px; font-size:12px; font-weight:700; color:var(--primary);'>Birden fazla model bulundu (" + res.liste.length + " adet), incelemek istediğinize dokunun:</div>";
           for (var k = 0; k < res.liste.length; k++) {
             var m = res.liste[k];
-            lHtml += "<div class='model-pick-card' onclick='satisAra(\"" + m.stokKodu + "\")'>";
-            lHtml += "<div><div class='model-pick-title'>" + m.marka + " " + m.stokAdi + "</div>";
-            lHtml += "<div class='model-pick-sub'>Kod: <b>" + m.stokKodu + "</b> • Model: " + m.modelBilgisi + " • " + m.stokYeri + "</div></div>";
-            lHtml += "<div class='model-pick-price'>" + m.satisFiyat + " TL &rsaquo;</div>";
+            lHtml += "<div class='model-pick-card' onclick='satisAra(\"" + escHtml(m.stokKodu) + "\")'>";
+            lHtml += "<div><div class='model-pick-title'>" + escHtml(m.marka) + " " + escHtml(m.stokAdi) + "</div>";
+            lHtml += "<div class='model-pick-sub'>Kod: <b>" + escHtml(m.stokKodu) + "</b> • Model: " + escHtml(m.modelBilgisi) + " • " + escHtml(m.stokYeri) + "</div></div>";
+            lHtml += "<div class='model-pick-price'>" + escHtml(m.satisFiyat) + " TL &rsaquo;</div>";
             lHtml += "</div>";
           }
           sonucDiv.innerHTML = lHtml;
@@ -866,17 +859,22 @@
         aktifBedenler = res.bedenler;
         sonAramaEkle(u.stokKodu, u.stokAdi.substring(0, 16));
 
+        // Lokasyonda bulunan ürün varsa arka planda sessizce sorgu kaydı düş (ekran yenilemede tekrar yazma)
+        if (!sessizYenile) {
+          sessizSorguLogla(u, aktifBedenler);
+        }
+
         var indirimBadge = u.indirimOrani > 0 ? "<span class='badge badge-indirim'>%" + u.indirimOrani + " İNDİRİM</span>" : "";
-        var eskiFiyatHtml = u.indirimOrani > 0 ? "<span class='price-old'>" + u.reguleFiyat + " TL</span>" : "";
+        var eskiFiyatHtml = u.indirimOrani > 0 ? "<span class='price-old'>" + escHtml(u.reguleFiyat) + " TL</span>" : "";
         var sySinif = stokYeriBadgeSinifi(u.stokYeri);
-        var fiyatMetni = (u.satisFiyat === "-" || u.satisFiyat === "") ? "Fiyat Bilgisi Yok" : (u.satisFiyat + " TL");
+        var fiyatMetni = (u.satisFiyat === "-" || u.satisFiyat === "") ? "Fiyat Bilgisi Yok" : (escHtml(u.satisFiyat) + " TL");
 
         var html = "<div class='product-hero'>";
-        html += "<div class='product-brand'>" + u.marka + " • " + u.stokKodu + "</div>";
-        html += "<div class='product-name'>" + u.stokAdi + "</div>";
+        html += "<div class='product-brand'>" + escHtml(u.marka) + " • " + escHtml(u.stokKodu) + "</div>";
+        html += "<div class='product-name'>" + escHtml(u.stokAdi) + "</div>";
         html += "<div class='badge-row'>";
-        html += "<span class='badge badge-model'>📌 Model: " + u.modelBilgisi + "</span>";
-        html += "<span class='badge " + sySinif + "'>🏢 " + u.stokYeri + "</span>";
+        html += "<span class='badge badge-model'>📌 Model: " + escHtml(u.modelBilgisi) + "</span>";
+        html += "<span class='badge " + sySinif + "'>🏢 " + escHtml(u.stokYeri) + "</span>";
         html += indirimBadge;
         html += "</div>";
         html += "<div class='price-box'><span class='price-new'>" + fiyatMetni + "</span>" + eskiFiyatHtml + "</div>";
@@ -902,7 +900,7 @@
             altYazi = "Lok:" + b.depoAdet;
           }
           if (b.seciliMi) otoSecIndex = i;
-          html += "<div id='tile-" + i + "' class='size-tile " + tileCls + "' onclick='bedenSec(" + i + ")'>" + b.numara + "<small>" + altYazi + "</small></div>";
+          html += "<div id='tile-" + i + "' class='size-tile " + tileCls + "' onclick='bedenSec(" + i + ")'>" + escHtml(b.numara) + "<small>" + altYazi + "</small></div>";
         }
         html += "</div>";
         html += "<div id='secili-beden-detay'></div>";
@@ -912,7 +910,7 @@
         else if (aktifBedenler.length === 1) bedenSec(0);
         inp.select();
       }).catch(function(err) {
-        sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Bağlantı hatası: " + err.message + "</div>";
+        sonucDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Bağlantı hatası: " + escHtml(err.message) + "</div>";
       });
     }
 
@@ -930,7 +928,7 @@
 
       var html = "<div class='size-detail-box'>";
       html += "<div class='size-header'>";
-      html += "<div><span class='size-num'>No: " + b.numara + "</span> <span style='font-size:11px; color:var(--text-muted); margin-left:6px;'>" + b.barkod + "</span></div>";
+      html += "<div><span class='size-num'>No: " + escHtml(b.numara) + "</span> <span style='font-size:11px; color:var(--text-muted); margin-left:6px;'>" + escHtml(b.barkod) + "</span></div>";
       html += "<div class='size-counts'><span>Toplam: " + b.toplamStok + "</span> | <span style='color:#4F46E5;'>Lokasyonlu: " + b.depoAdet + "</span> | " + digerTxt + "</div>";
       html += "</div>";
 
@@ -938,8 +936,8 @@
         for (var j = 0; j < b.lokasyonlar.length; j++) {
           var l = b.lokasyonlar[j];
           html += "<div class='lok-row'>";
-          html += "<div>📍 <b>" + l.depo + "</b> &rsaquo; <strong style='color:var(--primary);'>" + l.lokasyon + "</strong> <span style='color:var(--text-muted);'>(" + l.adet + " Ad.)</span></div>";
-          html += "<button class='btn-raftan-al' onclick='raftanAlOnay(\"" + b.barkod + "\", \"" + b.numara + "\", \"" + l.depo + "\", \"" + l.lokasyon + "\")'>🗑️ Raftan Al</button>";
+          html += "<div>📍 <b>" + escHtml(l.depo) + "</b> &rsaquo; <strong style='color:var(--primary);'>" + escHtml(l.lokasyon) + "</strong> <span style='color:var(--text-muted);'>(" + l.adet + " Ad.)</span></div>";
+          html += "<button class='btn-raftan-al' onclick='raftanAlOnay(\"" + escHtml(b.barkod) + "\", \"" + escHtml(b.numara) + "\", \"" + escHtml(l.depo) + "\", \"" + escHtml(l.lokasyon) + "\")'>🗑️ Raftan Al</button>";
           html += "</div>";
         }
       } else if (b.toplamStok > 0) {
@@ -953,6 +951,7 @@
 
     function raftanAlOnay(barkod, numara, depo, lokasyon) {
       var personel = personelAdiGetir();
+      if (!personel) { personelKilitKontrol(); return; }
       if (confirm("No: " + numara + "\n" + depo + " > " + lokasyon + "\n\nBu ürünü raftan aldınız mı? Sistemden 1 adet düşülecek.")) {
         apiCall("satisRaftanAl", [barkod, depo, lokasyon, personel]).then(function(cevap) {
           if (cevap.basarili) {
@@ -961,7 +960,7 @@
           } else {
             alert(cevap.mesaj);
           }
-          if (sonSatisArama) satisAra(sonSatisArama);
+          if (sonSatisArama) satisAra(sonSatisArama, true);
         }).catch(function(err) { alert("Hata: " + err.message); });
       }
     }
@@ -986,7 +985,7 @@
 
       apiCall("satisGeriAl", [v.barkod, v.depo, v.lokasyon, v.personel]).then(function(cevap) {
         alert(cevap.mesaj);
-        if (sonSatisArama) satisAra(sonSatisArama);
+        if (sonSatisArama) satisAra(sonSatisArama, true);
       }).catch(function(err) { alert("Hata: " + err.message); });
     }
 
@@ -1014,13 +1013,13 @@
         if (cevap.bulundu) {
           bipSesiCal();
           ekran.className = 'giant-display giant-success';
-          ekran.innerHTML = '<span style="font-size:24px; color:#065F46;">' + cevap.depo + '</span><br><span style="font-size:60px; font-weight:800;">' + cevap.lokasyon + '</span>';
+          ekran.innerHTML = '<span style="font-size:24px; color:#065F46;">' + escHtml(cevap.depo) + '</span><br><span style="font-size:60px; font-weight:800;">' + escHtml(cevap.lokasyon) + '</span>';
           document.getElementById('online-son-islem').innerText = "Silinen: " + barkod + " (" + cevap.lokasyon + ")";
         } else {
           ekran.className = 'giant-display giant-error'; ekran.innerText = "YOK";
           document.getElementById('online-son-islem').innerText = "Son Okutulan: " + barkod + " (Bulunamadı)";
         }
-      }).catch(function(err) {
+      }).catch(function() {
         ekran.className = 'giant-display giant-error'; ekran.innerText = "HATA";
       });
     }
@@ -1098,6 +1097,7 @@
       if (pageId === 'online') setTimeout(function() { document.getElementById('online-barkod').focus(); }, 100);
     }
 
+    // DEPO & YÖNETİM PIN KODU (Buradan değiştirebilirsin)
     function adminGirisYap() {
       var pin = document.getElementById('admin-pin').value;
       if (pin === "2580") {
@@ -1130,7 +1130,7 @@
           }
           html += "</table></div>"; resDiv.innerHTML = html;
         }
-      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>"; });
     }
 
     function eksikTamamlamaGetir(excelMi) {
@@ -1154,7 +1154,7 @@
           }
           html += "</table></div>"; resDiv.innerHTML = html;
         }
-      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>"; });
     }
 
     function oluStokGetir(excelMi) {
@@ -1180,7 +1180,7 @@
           }
           html += "</table></div>"; resDiv.innerHTML = html;
         }
-      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>"; });
     }
 
     function ozelStokRaporuGetir(excelMi) {
@@ -1206,7 +1206,7 @@
           html += "</table></div>";
           resDiv.innerHTML = html;
         }
-      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>"; });
+      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>"; });
     }
 
     function rafIcerigiGetir() {
@@ -1225,12 +1225,12 @@
         var html = "<div class='table-wrapper'><table><tr><th>Barkod</th><th>Adet</th></tr>";
         for (var i = 0; i < liste.length; i++) {
           toplam += liste[i].adet;
-          html += "<tr><td><b>" + liste[i].barkod + "</b></td><td><b style='color:#10B981;'>" + liste[i].adet + " Ad.</b></td></tr>";
+          html += "<tr><td><b>" + escHtml(liste[i].barkod) + "</b></td><td><b style='color:#10B981;'>" + liste[i].adet + " Ad.</b></td></tr>";
         }
         html += "</table></div><div style='text-align:right; font-size:12px; font-weight:700; margin-top:8px;'>Toplam: " + toplam + " Adet</div>";
         div.innerHTML = html;
       }).catch(function(err) {
-        div.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + err.message + "</div>";
+        div.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>";
       });
     }
 
@@ -1289,6 +1289,251 @@
         apiCall("topluLokasyonSil", [depo, lokasyon]).then(function(mesaj) {
           mesajKutusu.innerText = mesaj; setTimeout(function() { mesajKutusu.innerText = ""; }, 4000); lokasyonlariGetir();
         });
+      }
+    }
+
+    // ---------------- YÖNETİCİ PANELİ (⚙️ - 8008) ----------------
+    var aktifAdminPin = "";
+    var cacheIslemler = [];
+    var cacheSorgular = [];
+    var cacheHayalet = [];
+
+    function adminModalAc() {
+      document.getElementById("adminModal").style.display = "flex";
+      document.getElementById("adminDurum").innerText = "";
+      document.getElementById("adminPinInput").value = "";
+      document.getElementById("adminGirisAlani").style.display = "block";
+      document.getElementById("adminIcerikAlani").style.display = "none";
+      setTimeout(function() { document.getElementById("adminPinInput").focus(); }, 100);
+    }
+
+    function adminModalKapat() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    function adminGirisKontrol() {
+      var pin = document.getElementById("adminPinInput").value.trim();
+      if (pin === "8008") {
+        aktifAdminPin = pin;
+        document.getElementById("adminGirisAlani").style.display = "none";
+        document.getElementById("adminIcerikAlani").style.display = "flex";
+        personelEkranGuncelle();
+        adminSekmeAc("yukle");
+      } else {
+        document.getElementById("adminDurum").style.color = "#FCA5A5";
+        document.getElementById("adminDurum").innerText = "❌ Hatalı şifre!";
+      }
+    }
+
+    function adminCihazIsmiDegistir() {
+      var yeni = document.getElementById("adminYeniIsimInput").value.trim();
+      var durum = document.getElementById("adminDurum");
+      if (yeni.length < 3) {
+        durum.style.color = "#FDE68A";
+        durum.innerText = "⚠️ En az 3 karakterli geçerli bir isim yaz.";
+        return;
+      }
+      localStorage.setItem(PERSONEL_KEY, yeni);
+      document.getElementById("adminYeniIsimInput").value = "";
+      personelKilitKontrol();
+      durum.style.color = "#6EE7B7";
+      durum.innerText = "✅ Bu cihazın kilitli personeli '" + yeni + "' olarak güncellendi.";
+    }
+
+    function adminCihazIsmiSifirla() {
+      if (!confirm("Bu cihazdaki kilitli personel ismi sıfırlansın mı?")) return;
+      localStorage.removeItem(PERSONEL_KEY);
+      personelEkranGuncelle();
+      adminModalKapat();
+      personelKilitKontrol();
+    }
+
+    async function adminSekmeAc(sekme) {
+      var sekmeler = ["yukle", "islemler", "sorgu", "hayalet"];
+      var btnId = { yukle: "tabBtnYukle", islemler: "tabBtnIslemler", sorgu: "tabBtnSorgu", hayalet: "tabBtnHayalet" };
+      var divId = { yukle: "tabYukle", islemler: "tabIslemler", sorgu: "tabSorgu", hayalet: "tabHayalet" };
+
+      sekmeler.forEach(function(s) {
+        document.getElementById(btnId[s]).style.background = (s === sekme) ? "#4F46E5" : "#1E293B";
+        document.getElementById(btnId[s]).style.color = (s === sekme) ? "#FFF" : "#CBD5E1";
+        document.getElementById(divId[s]).style.display = (s === sekme) ? (s === "yukle" ? "block" : "flex") : "none";
+      });
+
+      var durum = document.getElementById("adminDurum");
+      durum.innerText = "";
+
+      try {
+        if (sekme === "islemler") {
+          document.getElementById("listeIslemler").innerHTML = "<div style='color:#94A3B8;padding:10px;'>⏳ Son 100 işlem yükleniyor...</div>";
+          var res1 = await apiCall("getAdminSonIslemler", [aktifAdminPin, 100]);
+          cacheIslemler = (res1 && res1.basarili) ? res1.liste : [];
+          renderIslemler();
+        } else if (sekme === "sorgu") {
+          document.getElementById("listeSorgu").innerHTML = "<div style='color:#94A3B8;padding:10px;'>⏳ Sorgu geçmişi yükleniyor...</div>";
+          var res2 = await apiCall("getAdminSorguGecmisi", [aktifAdminPin, 100]);
+          cacheSorgular = (res2 && res2.basarili) ? res2.liste : [];
+          renderSorgular();
+        } else if (sekme === "hayalet") {
+          document.getElementById("listeHayalet").innerHTML = "<div style='color:#94A3B8;padding:10px;'>⏳ Hayalet stoklar ve son sorgulayanlar eşleştiriliyor...</div>";
+          var res3 = await apiCall("getAdminHayaletStok", [aktifAdminPin]);
+          cacheHayalet = (res3 && res3.basarili) ? res3.liste : [];
+          renderHayalet();
+        }
+      } catch (err) {
+        durum.style.color = "#FCA5A5";
+        durum.innerText = "❌ Veri çekme hatası: " + err.message;
+      }
+    }
+
+    function renderIslemler() {
+      var q = (document.getElementById("filtreIslemler").value || "").toLowerCase();
+      var list = cacheIslemler.filter(function(x) {
+        return (x.islem + " " + x.barkod + " " + x.urun + " " + x.depo + " " + x.lokasyon).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById("listeIslemler").innerHTML = list.length === 0
+        ? "<div style='color:#94A3B8;padding:10px;'>Kayıt bulunamadı.</div>"
+        : list.map(function(x) {
+          return '<div style="background:#1E293B; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:8px;">'
+            + '<div style="display:flex; justify-content:space-between; color:#A5B4FC; font-weight:700;">'
+            + '<span>' + escHtml(x.islem) + '</span><span style="color:#94A3B8; font-weight:400;">' + escHtml(x.tarih) + '</span></div>'
+            + '<div style="margin-top:4px; color:#F8FAFC;">' + escHtml(x.urun !== "-" ? x.urun : x.barkod) + '</div>'
+            + '<div style="margin-top:3px; color:#94A3B8;">📍 ' + escHtml(x.depo) + ' &gt; ' + escHtml(x.lokasyon) + ' &nbsp;|&nbsp; 🏷️ ' + escHtml(x.barkod) + '</div>'
+            + '</div>';
+        }).join("");
+    }
+
+    function renderSorgular() {
+      var q = (document.getElementById("filtreSorgu").value || "").toLowerCase();
+      var list = cacheSorgular.filter(function(x) {
+        return (x.personel + " " + x.urun + " " + x.stokKodu + " " + x.raflar).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById("listeSorgu").innerHTML = list.length === 0
+        ? "<div style='color:#94A3B8;padding:10px;'>Henüz sorgu kaydı yok.</div>"
+        : list.map(function(x) {
+          return '<div style="background:#1E293B; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:8px;">'
+            + '<div style="display:flex; justify-content:space-between;">'
+            + '<strong style="color:#38BDF8;">👤 ' + escHtml(x.personel) + '</strong>'
+            + '<span style="color:#94A3B8;">' + escHtml(x.tarih) + '</span></div>'
+            + '<div style="margin-top:4px; color:#F8FAFC;">' + escHtml(x.urun) + ' <span style="color:#94A3B8;">(' + escHtml(x.stokKodu) + ')</span></div>'
+            + '<div style="margin-top:4px; color:#FDE68A;">📍 ' + escHtml(x.raflar) + '</div>'
+            + '</div>';
+        }).join("");
+    }
+
+    function renderHayalet() {
+      var q = (document.getElementById("filtreHayalet").value || "").toLowerCase();
+      var list = cacheHayalet.filter(function(x) {
+        return (x.sonSorgulayan + " " + x.urun + " " + x.barkod + " " + x.raflar).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById("listeHayalet").innerHTML = list.length === 0
+        ? "<div style='color:#6EE7B7;padding:10px;'>🎉 Harika! Sistemde hayalet stok tespit edilmedi.</div>"
+        : '<div style="color:#FCA5A5; margin-bottom:8px; font-weight:700;">Toplam ' + list.length + ' uyumsuz ürün bulundu:</div>'
+          + list.map(function(x) {
+            return '<div style="background:#1E293B; border:1px solid ' + (x.sorguVarMi ? '#EF4444' : '#334155') + '; border-radius:10px; padding:10px; margin-bottom:8px;">'
+              + '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
+              + '<strong style="color:#F8FAFC;">' + escHtml(x.urun) + '</strong>'
+              + '<span style="background:#7F1D1D; color:#FECACA; padding:2px 7px; border-radius:6px; font-size:11px; white-space:nowrap;">Sistem: ' + x.sistemStok + ' | Depo: ' + x.depoAdet + '</span></div>'
+              + '<div style="margin-top:4px; color:#94A3B8;">🏷️ ' + escHtml(x.barkod) + ' &nbsp;|&nbsp; 📍 ' + escHtml(x.raflar) + '</div>'
+              + '<div style="margin-top:6px; padding:6px 8px; border-radius:6px; background:' + (x.sorguVarMi ? 'rgba(239,68,68,0.15)' : 'rgba(148,163,184,0.1)') + '; color:' + (x.sorguVarMi ? '#FCA5A5' : '#94A3B8') + ';">'
+              + '🔍 Son Sorgulayan: <strong>' + escHtml(x.sonSorgulayan) + '</strong> ' + (x.sorguVarMi ? '(' + escHtml(x.sonSorguTarih) + ')' : '')
+              + '</div></div>';
+          }).join("");
+    }
+
+    function excelOku(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            var ws = wb.Sheets[wb.SheetNames[0]];
+            resolve(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }));
+          } catch (err) { reject(err); }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    async function adminDosyalariGonder() {
+      var fAna = document.getElementById("fileAnaListe").files[0];
+      var fModel = document.getElementById("fileModelListe").files[0];
+      var durum = document.getElementById("adminDurum");
+      var btn = document.getElementById("adminGuncelleBtn");
+
+      if (!fAna && !fModel) {
+        durum.style.color = "#FDE68A";
+        durum.innerText = "⚠️ Lütfen en az bir Excel (.xlsx) dosyası seç.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ İşleniyor, lütfen bekle...";
+      durum.style.color = "#FDE68A";
+      durum.innerText = "📂 Excel dosyaları okunuyor...";
+
+      try {
+        var anaVeri = null;
+        var modelVeri = null;
+
+        if (fAna) {
+          var rowsA = await excelOku(fAna);
+          anaVeri = [];
+          for (var i = 1; i < rowsA.length; i++) {
+            var r = rowsA[i];
+            var barkodA = (r[1] || "").toString().trim();
+            if (!barkodA) continue;
+            anaVeri.push([
+              barkodA,
+              (r[3] || "").toString().trim(),
+              (r[4] || "").toString().trim(),
+              (r[5] || "").toString().trim(),
+              (r[6] || "").toString().trim(),
+              (r[11] || "").toString().trim(),
+              (r[12] || "").toString().trim(),
+              (r[13] || "").toString().trim()
+            ]);
+          }
+        }
+
+        if (fModel) {
+          var rowsM = await excelOku(fModel);
+          modelVeri = [];
+          for (var j = 1; j < rowsM.length; j++) {
+            var rm = rowsM[j];
+            var barkodM = (rm[10] || "").toString().trim();
+            if (!barkodM) continue;
+            modelVeri.push([
+              (rm[2] || "").toString().trim(),
+              (rm[5] || "").toString().trim(),
+              (rm[7] || "").toString().trim(),
+              barkodM
+            ]);
+          }
+        }
+
+        durum.innerText = "☁️ Aktarılıyor, eşleştiriliyor ve 30 günden eski sorgular temizleniyor...";
+        var res = await apiCall("adminVeriGuncelle", [aktifAdminPin, anaVeri, modelVeri]);
+
+        if (res && res.basarili) {
+          durum.style.color = "#6EE7B7";
+          durum.innerText = res.mesaj;
+          document.getElementById("fileAnaListe").value = "";
+          document.getElementById("fileModelListe").value = "";
+          if (res.saat) {
+            var saatEl = document.getElementById("son-guncelleme-saat");
+            if (saatEl) saatEl.innerText = res.saat;
+          }
+        } else {
+          durum.style.color = "#FCA5A5";
+          durum.innerText = "❌ Hata: " + ((res && res.mesaj) || "Bilinmeyen hata");
+        }
+      } catch (err) {
+        durum.style.color = "#FCA5A5";
+        durum.innerText = "❌ Hata: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "🚀 Tabloyu Güncelle ve Eşleştir";
       }
     }
   </script>
