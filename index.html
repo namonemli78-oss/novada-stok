@@ -170,6 +170,7 @@
     .giant-display { font-size: 32px; font-weight: 800; text-align: center; padding: 30px 10px; border-radius: 12px; margin-top: 15px; background-color: var(--sub-bg); color: var(--text-muted); border: 3px solid var(--border); min-height: 120px; display: flex; align-items: center; justify-content: center; flex-direction: column; text-transform: uppercase; line-height: 1.1; }
     .giant-success { background-color: #ECFDF5; color: #047857; border-color: #34D399; }
     .giant-error { background-color: #FEF2F2; color: #B91C1C; border-color: #F87171; font-size: 36px; }
+    .online-info-card { margin-top: 12px; padding: 13px 14px; border-radius: 12px; background: var(--sub-bg); border: 1px solid var(--border); border-left: 4px solid var(--primary); font-size: 13px; line-height: 1.5; animation: fadeIn 0.2s ease; }
   </style>
 </head>
 <body>
@@ -254,10 +255,11 @@
     <!-- 1. ONLİNE PANEL -->
     <div id="page-online-panel" class="page">
       <h2 style="margin-bottom:10px; color:#10B981;">⚡ Online Seri Mod</h2>
-      <span class="hint" style="color:#EF4444; font-weight:700;">ONAY SORMADAN silinir!</span>
+      <span class="hint" style="color:#EF4444; font-weight:700;">ONAY SORMADAN silinir! Lokasyonda yoksa son giriş tarihi otomatik gösterilir.</span>
       <div class="form-group"><input type="text" id="online-barkod" placeholder="Barkodu okut..." onkeypress="if(event.keyCode==13) seriOkut();" style="font-size: 18px; padding: 15px; text-align:center; border-color:#10B981;"></div>
       <div id="online-ekran" class="giant-display">BARKODU<br>OKUTUN</div>
-      <div id="online-son-islem" style="text-align:center; margin-top:15px; color:var(--text-muted); font-size:13px; font-weight:600;"></div>
+      <div id="online-son-islem" style="text-align:center; margin-top:12px; color:var(--text-muted); font-size:13px; font-weight:600;"></div>
+      <div id="online-giris-bilgi" style="display:none;"></div>
     </div>
 
     <!-- 2. DEPO / YÖNETİM GİRİŞ -->
@@ -280,7 +282,6 @@
           <datalist id="stokyeri-list">
             <option value="SPORJİNAL NOVADA OUTLET">
             <option value="SPORJİNAL NOVADA MAĞAZA">
-            <option value="SPORJİNAL NOVADA SMK">
           </datalist>
         </div>
         <div class="form-group"><label>Ürün Grubu:</label>
@@ -356,8 +357,7 @@
             <option value="TÜMÜ">Tümü (Filtresiz Getir)</option>
             <option value="SPORJİNAL NOVADA MAĞAZA">SPORJİNAL NOVADA MAĞAZA</option>
             <option value="SPORJİNAL NOVADA OUTLET">SPORJİNAL NOVADA OUTLET</option>
-            <option value="SPORJİNAL NOVADA SMK">SPORJİNAL NOVADA SMK</option>
-            <option value="-" style="color:#DC2626; font-weight:bold;">- (Sistemde Olmayan / Stokta Yok)</option>
+            <option value="-" style="color:#DC2626; font-weight:bold;">- (Mağaza/Outlet Dışı veya Stokta Yok)</option>
           </select>
         </div>
         <div class="button-group">
@@ -445,7 +445,7 @@
   </button>
 
   <div id="adminModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:9999; align-items:center; justify-content:center; padding:12px;">
-    <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:560px; max-height:90vh; display:flex; flex-direction:column; border-radius:16px; padding:18px; border:1px solid #334155; box-shadow:0 20px 40px rgba(0,0,0,0.65); font-family:'Inter',sans-serif;">
+    <div style="background:#0F172A; color:#F8FAFC; width:100%; max-width:580px; max-height:90vh; display:flex; flex-direction:column; border-radius:16px; padding:18px; border:1px solid #334155; box-shadow:0 20px 40px rgba(0,0,0,0.65); font-family:'Inter',sans-serif;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h3 style="margin:0; font-size:17px;">🔐 Yönetici Paneli</h3>
         <button onclick="adminModalKapat()" style="background:none; border:none; color:#94A3B8; font-size:22px; cursor:pointer;">✕</button>
@@ -462,28 +462,32 @@
         </button>
       </div>
 
-      <!-- ANA YÖNETİCİ SEKMELERİ -->
+      <!-- ANA YÖNETİCİ SEKMELERİ (5 SEKME) -->
       <div id="adminIcerikAlani" style="display:none; overflow:hidden; flex-direction:column; flex:1;">
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px;">
-          <button id="tabBtnYukle" onclick="adminSekmeAc('yukle')" style="padding:8px 4px; border-radius:8px; border:none; background:#4F46E5; color:#FFF; font-size:12px; font-weight:700; cursor:pointer;">📤 Veri</button>
-          <button id="tabBtnIslemler" onclick="adminSekmeAc('islemler')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">📜 100 İşlem</button>
-          <button id="tabBtnSorgu" onclick="adminSekmeAc('sorgu')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">🔍 Sorgular</button>
-          <button id="tabBtnHayalet" onclick="adminSekmeAc('hayalet')" style="padding:8px 4px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:12px; font-weight:700; cursor:pointer;">👻 Hayalet</button>
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:5px; margin-bottom:12px;">
+          <button id="tabBtnYukle" onclick="adminSekmeAc('yukle')" style="padding:8px 2px; border-radius:8px; border:none; background:#4F46E5; color:#FFF; font-size:11px; font-weight:700; cursor:pointer;">📤 Veri</button>
+          <button id="tabBtnGiris" onclick="adminSekmeAc('giris')" style="padding:8px 2px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:11px; font-weight:700; cursor:pointer;">📅 Giriş</button>
+          <button id="tabBtnIslemler" onclick="adminSekmeAc('islemler')" style="padding:8px 2px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:11px; font-weight:700; cursor:pointer;">📜 İşlem</button>
+          <button id="tabBtnSorgu" onclick="adminSekmeAc('sorgu')" style="padding:8px 2px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:11px; font-weight:700; cursor:pointer;">🔍 Sorgu</button>
+          <button id="tabBtnHayalet" onclick="adminSekmeAc('hayalet')" style="padding:8px 2px; border-radius:8px; border:none; background:#1E293B; color:#CBD5E1; font-size:11px; font-weight:700; cursor:pointer;">👻 Hayalet</button>
         </div>
 
-        <!-- SEKME 1: VERİ YÜKLE + İSİM KİLİDİ -->
+        <!-- SEKME 1: TEK DOSYA VERİ YÜKLE + İSİM KİLİDİ -->
         <div id="tabYukle" style="overflow-y:auto;">
-          <div style="margin-bottom:12px;">
-            <label style="display:block; font-size:12px; font-weight:700; color:#C7D2FE; margin-bottom:5px;">1. Kapsamlı Stok Analizi (.xlsx) → Ürün Ana Liste</label>
-            <input id="fileAnaListe" type="file" accept=".xlsx,.xls" style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:12px;">
-          </div>
           <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:12px; font-weight:700; color:#C7D2FE; margin-bottom:5px;">2. Çok Boyutlu Analiz Pivot (.xlsx) → Model Listesi</label>
-            <input id="fileModelListe" type="file" accept=".xlsx,.xls" style="width:100%; box-sizing:border-box; padding:9px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:12px;">
+            <label style="display:block; font-size:12px; font-weight:700; color:#C7D2FE; margin-bottom:5px;">
+              Kapsamlı Stok Analizi (.xlsx) — Tek Dosya
+            </label>
+            <input id="fileAnaListe" type="file" accept=".xlsx,.xls"
+              style="width:100%; box-sizing:border-box; padding:10px; border-radius:10px; border:1px dashed #475569; background:#1E293B; color:#E2E8F0; font-size:12px;">
+            <div style="font-size:11px; color:#94A3B8; margin-top:6px; line-height:1.4;">
+              Model, Mağaza/Outlet stokları ve son giriş tarihleri başlık adlarından otomatik eşleştirilir.
+            </div>
           </div>
+
           <button id="adminGuncelleBtn" onclick="adminDosyalariGonder()"
             style="width:100%; padding:12px; border-radius:10px; border:none; background:#10B981; color:#06281E; font-weight:700; font-size:14px; cursor:pointer;">
-            🚀 Tabloyu Güncelle ve Eşleştir
+            🚀 Tabloyu Güncelle
           </button>
 
           <div style="margin-top:16px; padding-top:14px; border-top:1px solid #334155;">
@@ -505,7 +509,27 @@
           </div>
         </div>
 
-        <!-- SEKME 2: SON 100 İŞLEM -->
+        <!-- SEKME 2: SON GİRİŞ TARİHİ SORGULAMA -->
+        <div id="tabGiris" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <input id="girisAramaInput" type="text" placeholder="Barkod, stok kodu, model veya ürün adı..." onkeypress="if(event.keyCode==13) adminGirisTarihiAra(0);"
+              style="flex:1; padding:9px; border-radius:8px; border:1px solid #334155; background:#1E293B; color:#FFF; font-size:13px;">
+            <button onclick="adminGirisTarihiAra(0)"
+              style="padding:0 14px; border-radius:8px; border:none; background:#4F46E5; color:#FFF; font-weight:700; font-size:12px; cursor:pointer;">
+              Ara
+            </button>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:10px;">
+            <button onclick="adminGirisTarihiAra(1)" style="flex:1; padding:6px; border-radius:7px; border:1px solid #334155; background:#1E293B; color:#6EE7B7; font-size:11px; font-weight:700; cursor:pointer;">🆕 Bugün</button>
+            <button onclick="adminGirisTarihiAra(3)" style="flex:1; padding:6px; border-radius:7px; border:1px solid #334155; background:#1E293B; color:#93C5FD; font-size:11px; font-weight:700; cursor:pointer;">📅 Son 3 Gün</button>
+            <button onclick="adminGirisTarihiAra(7)" style="flex:1; padding:6px; border-radius:7px; border:1px solid #334155; background:#1E293B; color:#FDE68A; font-size:11px; font-weight:700; cursor:pointer;">📆 Son 7 Gün</button>
+          </div>
+          <div id="listeGiris" style="overflow-y:auto; max-height:50vh; font-size:12px;">
+            <div style="color:#94A3B8; padding:10px;">Barkod / stok kodu yazıp ara veya yukarıdan son gelenleri listele.</div>
+          </div>
+        </div>
+
+        <!-- SEKME 3: SON 100 İŞLEM -->
         <div id="tabIslemler" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
           <div style="display:flex; gap:6px; margin-bottom:10px;">
             <input id="filtreIslemler" type="text" oninput="renderIslemler()" placeholder="Personel, barkod, ürün veya raf ara..."
@@ -515,7 +539,7 @@
           <div id="listeIslemler" style="overflow-y:auto; max-height:52vh; font-size:12px;"></div>
         </div>
 
-        <!-- SEKME 3: SORGU GEÇMİŞİ -->
+        <!-- SEKME 4: SORGU GEÇMİŞİ -->
         <div id="tabSorgu" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
           <div style="display:flex; gap:6px; margin-bottom:10px;">
             <input id="filtreSorgu" type="text" oninput="renderSorgular()" placeholder="Personel, ürün veya raf ara..."
@@ -525,7 +549,7 @@
           <div id="listeSorgu" style="overflow-y:auto; max-height:52vh; font-size:12px;"></div>
         </div>
 
-        <!-- SEKME 4: HAYALET STOK -->
+        <!-- SEKME 5: HAYALET STOK -->
         <div id="tabHayalet" style="display:none; flex-direction:column; overflow:hidden; flex:1;">
           <div style="display:flex; gap:6px; margin-bottom:10px;">
             <input id="filtreHayalet" type="text" oninput="renderHayalet()" placeholder="Personel, barkod, ürün veya raf ara..."
@@ -795,6 +819,7 @@
     // ---------------- SATIŞ DANIŞMANI & BEDEN MATRİSİ ----------------
     function stokYeriBadgeSinifi(stokYeri) {
       var s = (stokYeri || "").toUpperCase();
+      if (s.indexOf("MAĞAZA") !== -1 && s.indexOf("OUTLET") !== -1) return "badge-smk";
       if (s.indexOf("OUTLET") !== -1) return "badge-outlet";
       if (s.indexOf("MAĞAZA") !== -1 || s.indexOf("MAGAZA") !== -1) return "badge-magaza";
       if (s.indexOf("SMK") !== -1) return "badge-smk";
@@ -859,7 +884,6 @@
         aktifBedenler = res.bedenler;
         sonAramaEkle(u.stokKodu, u.stokAdi.substring(0, 16));
 
-        // Lokasyonda bulunan ürün varsa arka planda sessizce sorgu kaydı düş (ekran yenilemede tekrar yazma)
         if (!sessizYenile) {
           sessizSorguLogla(u, aktifBedenler);
         }
@@ -1007,8 +1031,13 @@
 
     function seriOkut() {
       var input = document.getElementById('online-barkod'); var barkod = input.value.trim(); if (barkod === "") return;
-      var ekran = document.getElementById('online-ekran'); ekran.className = 'giant-display'; ekran.innerHTML = '<div class="spinner"></div>';
+      var ekran = document.getElementById('online-ekran');
+      var bilgiDiv = document.getElementById('online-giris-bilgi');
+      ekran.className = 'giant-display'; ekran.innerHTML = '<div class="spinner"></div>';
+      bilgiDiv.style.display = 'none';
+      bilgiDiv.innerHTML = '';
       input.value = ""; input.focus();
+
       apiCall("onlineSeriCikis", [barkod]).then(function(cevap) {
         if (cevap.bulundu) {
           bipSesiCal();
@@ -1017,7 +1046,35 @@
           document.getElementById('online-son-islem').innerText = "Silinen: " + barkod + " (" + cevap.lokasyon + ")";
         } else {
           ekran.className = 'giant-display giant-error'; ekran.innerText = "YOK";
-          document.getElementById('online-son-islem').innerText = "Son Okutulan: " + barkod + " (Bulunamadı)";
+          document.getElementById('online-son-islem').innerText = "Lokasyonda Yok: " + barkod;
+
+          // Lokasyonda yoksa son giriş tarihini ve depo bilgisini getir
+          bilgiDiv.style.display = 'block';
+          bilgiDiv.innerHTML = "<div class='online-info-card' style='color:var(--text-muted);'>⏳ Ürün ve son giriş tarihi kontrol ediliyor...</div>";
+
+          apiCall("getBarkodGirisBilgisi", [barkod]).then(function(info) {
+            if (!info || !info.bulundu) {
+              bilgiDiv.innerHTML = "<div class='online-info-card' style='border-left-color:#EF4444;'>⚠️ <b>" + escHtml(barkod) + "</b> barkodu aktif Mağaza/Outlet stoğunda görünmüyor (<b>-</b>).</div>";
+              return;
+            }
+            var satirlar = [];
+            if (info.magazaStok > 0) {
+              satirlar.push("🏬 <b>Mağaza (" + info.magazaStok + " Ad.):</b> <span style='color:#2563EB; font-weight:700;'>" + escHtml(info.magazaGiris) + "</span>");
+            }
+            if (info.outletStok > 0) {
+              satirlar.push("🏷️ <b>Outlet (" + info.outletStok + " Ad.):</b> <span style='color:#EA580C; font-weight:700;'>" + escHtml(info.outletGiris) + "</span>");
+            }
+            if (satirlar.length === 0) {
+              satirlar.push("📅 Son Giriş: -");
+            }
+            bilgiDiv.innerHTML = "<div class='online-info-card'>"
+              + "<div style='font-weight:800; font-size:14px; color:var(--text-main);'>" + escHtml(info.urun) + " <span style='background:var(--primary); color:#fff; padding:2px 7px; border-radius:5px; font-size:12px; margin-left:4px;'>No: " + escHtml(info.numara) + "</span></div>"
+              + "<div style='font-size:11px; color:var(--text-muted); margin-top:2px;'>Kod: <b>" + escHtml(info.stokKodu) + "</b> • Model: " + escHtml(info.model) + " • Toplam Stok: <b>" + info.toplam + "</b></div>"
+              + "<div style='margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);'>" + satirlar.join("<br>") + "</div>"
+              + "</div>";
+          }).catch(function() {
+            bilgiDiv.style.display = 'none';
+          });
         }
       }).catch(function() {
         ekran.className = 'giant-display giant-error'; ekran.innerText = "HATA";
@@ -1097,7 +1154,7 @@
       if (pageId === 'online') setTimeout(function() { document.getElementById('online-barkod').focus(); }, 100);
     }
 
-    // DEPO & YÖNETİM PIN KODU (Buradan değiştirebilirsin)
+    // DEPO & YÖNETİM PIN KODU
     function adminGirisYap() {
       var pin = document.getElementById('admin-pin').value;
       if (pin === "2580") {
@@ -1349,9 +1406,9 @@
     }
 
     async function adminSekmeAc(sekme) {
-      var sekmeler = ["yukle", "islemler", "sorgu", "hayalet"];
-      var btnId = { yukle: "tabBtnYukle", islemler: "tabBtnIslemler", sorgu: "tabBtnSorgu", hayalet: "tabBtnHayalet" };
-      var divId = { yukle: "tabYukle", islemler: "tabIslemler", sorgu: "tabSorgu", hayalet: "tabHayalet" };
+      var sekmeler = ["yukle", "giris", "islemler", "sorgu", "hayalet"];
+      var btnId = { yukle: "tabBtnYukle", giris: "tabBtnGiris", islemler: "tabBtnIslemler", sorgu: "tabBtnSorgu", hayalet: "tabBtnHayalet" };
+      var divId = { yukle: "tabYukle", giris: "tabGiris", islemler: "tabIslemler", sorgu: "tabSorgu", hayalet: "tabHayalet" };
 
       sekmeler.forEach(function(s) {
         document.getElementById(btnId[s]).style.background = (s === sekme) ? "#4F46E5" : "#1E293B";
@@ -1363,7 +1420,9 @@
       durum.innerText = "";
 
       try {
-        if (sekme === "islemler") {
+        if (sekme === "giris") {
+          setTimeout(function() { document.getElementById("girisAramaInput").focus(); }, 80);
+        } else if (sekme === "islemler") {
           document.getElementById("listeIslemler").innerHTML = "<div style='color:#94A3B8;padding:10px;'>⏳ Son 100 işlem yükleniyor...</div>";
           var res1 = await apiCall("getAdminSonIslemler", [aktifAdminPin, 100]);
           cacheIslemler = (res1 && res1.basarili) ? res1.liste : [];
@@ -1382,6 +1441,54 @@
       } catch (err) {
         durum.style.color = "#FCA5A5";
         durum.innerText = "❌ Veri çekme hatası: " + err.message;
+      }
+    }
+
+    async function adminGirisTarihiAra(gunFiltresi) {
+      var q = (document.getElementById("girisAramaInput").value || "").trim();
+      var div = document.getElementById("listeGiris");
+
+      if (!q && !gunFiltresi) {
+        div.innerHTML = "<div style='color:#FDE68A; padding:10px;'>⚠️ Arama yapmak için barkod/kod yaz veya yukarıdaki gün butonlarından birine bas.</div>";
+        return;
+      }
+
+      div.innerHTML = "<div style='color:#94A3B8; padding:10px;'>⏳ Son giriş tarihleri taranıyor...</div>";
+      try {
+        var res = await apiCall("getAdminGirisTarihi", [aktifAdminPin, q, gunFiltresi || 0]);
+        if (!res || !res.basarili) {
+          div.innerHTML = "<div style='color:#FCA5A5; padding:10px;'>❌ " + escHtml((res && res.mesaj) || "Hata") + "</div>";
+          return;
+        }
+        var list = res.liste || [];
+        if (list.length === 0) {
+          div.innerHTML = "<div style='color:#94A3B8; padding:10px;'>Eşleşen ürün bulunamadı.</div>";
+          return;
+        }
+        var baslikNot = res.toplamBulunan > list.length
+          ? ("Toplam " + res.toplamBulunan + " üründen en yeni " + list.length + " tanesi gösteriliyor:")
+          : ("Toplam " + list.length + " kayıt bulundu:");
+
+        div.innerHTML = '<div style="color:#93C5FD; margin-bottom:8px; font-weight:700;">' + baslikNot + '</div>'
+          + list.map(function(x) {
+            var depoSatir = [];
+            if (x.magazaStok > 0) {
+              depoSatir.push('<span style="color:#60A5FA;">🏬 Mağaza (' + x.magazaStok + '): <strong>' + escHtml(x.magazaGiris) + '</strong></span>');
+            }
+            if (x.outletStok > 0) {
+              depoSatir.push('<span style="color:#FB923C;">🏷️ Outlet (' + x.outletStok + '): <strong>' + escHtml(x.outletGiris) + '</strong></span>');
+            }
+            return '<div style="background:#1E293B; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:8px;">'
+              + '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">'
+              + '<strong style="color:#F8FAFC;">' + escHtml(x.urun) + '</strong>'
+              + '<span style="background:#312E81; color:#C7D2FE; padding:2px 7px; border-radius:6px; font-size:11px; white-space:nowrap;">No: ' + escHtml(x.numara) + '</span></div>'
+              + '<div style="margin-top:3px; color:#94A3B8;">Kod: ' + escHtml(x.stokKodu) + ' &nbsp;|&nbsp; Model: ' + escHtml(x.model) + ' &nbsp;|&nbsp; 🏷️ ' + escHtml(x.barkod) + '</div>'
+              + '<div style="margin-top:5px; line-height:1.5;">' + depoSatir.join('<br>') + '</div>'
+              + '<div style="margin-top:4px; color:#FDE68A; font-size:11px;">📍 ' + escHtml(x.raflar) + '</div>'
+              + '</div>';
+          }).join("");
+      } catch (err) {
+        div.innerHTML = "<div style='color:#FCA5A5; padding:10px;'>❌ Hata: " + escHtml(err.message) + "</div>";
       }
     }
 
@@ -1440,14 +1547,64 @@
           }).join("");
     }
 
-    function excelOku(file) {
+    // ---------------- DİNAMİK BAŞLIK OKUYUCU & TEK DOSYA YÜKLEME ----------------
+    function normBaslik(s) {
+      return String(s || "")
+        .replace(/İ/g, "I").replace(/ı/g, "i")
+        .replace(/Ğ/g, "G").replace(/ğ/g, "g")
+        .replace(/Ü/g, "U").replace(/ü/g, "u")
+        .replace(/Ş/g, "S").replace(/ş/g, "s")
+        .replace(/Ö/g, "O").replace(/ö/g, "o")
+        .replace(/Ç/g, "C").replace(/ç/g, "c")
+        .toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function excelTarihFormatla(val) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 20000) {
+        var d = XLSX.SSF.parse_date_code(val);
+        if (d && d.y && d.m && d.d) {
+          return String(d.d).padStart(2, "0") + "." + String(d.m).padStart(2, "0") + "." + d.y;
+        }
+      }
+      var s = String(val).trim();
+      var iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return iso[3] + "." + iso[2] + "." + iso[1];
+      var tr = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+      if (tr) return tr[1].padStart(2, "0") + "." + tr[2].padStart(2, "0") + "." + tr[3];
+      return s;
+    }
+
+    function hareketKisaAd(kod, aciklama) {
+      var k = String(kod || "").trim().toUpperCase();
+      if (k === "DEPD" || k === "DEPA") return "Sevkiyat";
+      if (k === "PER") return "İade";
+      if (k === "SAY") return "Sayım";
+      if (k === "DUZ") return "Düzeltme";
+      return String(aciklama || "").trim();
+    }
+
+    function sayiOku(val) {
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
+      var s = String(val || "").trim();
+      if (!s) return 0;
+      if (s.indexOf(",") !== -1 && s.indexOf(".") !== -1) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.indexOf(",") !== -1) {
+        s = s.replace(",", ".");
+      }
+      var n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function excelOkuHam(file) {
       return new Promise(function(resolve, reject) {
         var reader = new FileReader();
         reader.onload = function(e) {
           try {
-            var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+            var wb = XLSX.read(new Uint8Array(e.target.result), { type: "array", cellDates: false });
             var ws = wb.Sheets[wb.SheetNames[0]];
-            resolve(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: "" }));
+            resolve(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }));
           } catch (err) { reject(err); }
         };
         reader.onerror = reject;
@@ -1457,69 +1614,116 @@
 
     async function adminDosyalariGonder() {
       var fAna = document.getElementById("fileAnaListe").files[0];
-      var fModel = document.getElementById("fileModelListe").files[0];
       var durum = document.getElementById("adminDurum");
       var btn = document.getElementById("adminGuncelleBtn");
 
-      if (!fAna && !fModel) {
+      if (!fAna) {
         durum.style.color = "#FDE68A";
-        durum.innerText = "⚠️ Lütfen en az bir Excel (.xlsx) dosyası seç.";
+        durum.innerText = "⚠️ Lütfen Kapsamlı Stok Analizi (.xlsx) dosyasını seç.";
         return;
       }
 
       btn.disabled = true;
       btn.innerText = "⏳ İşleniyor, lütfen bekle...";
       durum.style.color = "#FDE68A";
-      durum.innerText = "📂 Excel dosyaları okunuyor...";
+      durum.innerText = "📂 Excel okunuyor ve sütunlar başlık adlarına göre eşleştiriliyor...";
 
       try {
-        var anaVeri = null;
-        var modelVeri = null;
+        var rows = await excelOkuHam(fAna);
+        if (!rows || rows.length < 2) throw new Error("Excel dosyası boş görünüyor.");
 
-        if (fAna) {
-          var rowsA = await excelOku(fAna);
-          anaVeri = [];
-          for (var i = 1; i < rowsA.length; i++) {
-            var r = rowsA[i];
-            var barkodA = (r[1] || "").toString().trim();
-            if (!barkodA) continue;
-            anaVeri.push([
-              barkodA,
-              (r[3] || "").toString().trim(),
-              (r[4] || "").toString().trim(),
-              (r[5] || "").toString().trim(),
-              (r[6] || "").toString().trim(),
-              (r[11] || "").toString().trim(),
-              (r[12] || "").toString().trim(),
-              (r[13] || "").toString().trim()
-            ]);
+        var headers = rows[0];
+        var c = {};
+        for (var hIdx = 0; hIdx < headers.length; hIdx++) {
+          var h = normBaslik(headers[hIdx]);
+          if (h === "barkod") c.barkod = hIdx;
+          else if (h.indexOf("marka aciklama") !== -1) c.marka = hIdx;
+          else if (h === "stok kodu") c.stokKodu = hIdx;
+          else if (h === "stok adi") c.stokAdi = hIdx;
+          else if (h.indexOf("alt stok kodu 1") !== -1) c.numara = hIdx;
+          else if (h.indexOf("model bilgisi") !== -1) c.model = hIdx;
+          else if (h.indexOf("regule fiyat") !== -1) c.reguleFiyat = hIdx;
+          else if (h.indexOf("fiyat") === 0 && h.indexOf("regule") === -1) c.satisFiyat = hIdx;
+          else if (h === "toplam miktar") c.toplamMiktar = hIdx;
+          else if (h.indexOf("2001") !== -1 || h.indexOf("magaza") !== -1) {
+            if (h.indexOf("giris tarihi") !== -1) c.magTarih = hIdx;
+            else if (h.indexOf("hareket kodu aciklama") !== -1) c.magHarAcik = hIdx;
+            else if (h.indexOf("hareket kodu") !== -1) c.magHarKod = hIdx;
+            else if (h.indexOf("miktar") === 0) c.magMiktar = hIdx;
+          } else if (h.indexOf("2004") !== -1 || h.indexOf("outlet") !== -1) {
+            if (h.indexOf("giris tarihi") !== -1) c.outTarih = hIdx;
+            else if (h.indexOf("hareket kodu aciklama") !== -1) c.outHarAcik = hIdx;
+            else if (h.indexOf("hareket kodu") !== -1) c.outHarKod = hIdx;
+            else if (h.indexOf("miktar") === 0) c.outMiktar = hIdx;
           }
         }
 
-        if (fModel) {
-          var rowsM = await excelOku(fModel);
-          modelVeri = [];
-          for (var j = 1; j < rowsM.length; j++) {
-            var rm = rowsM[j];
-            var barkodM = (rm[10] || "").toString().trim();
-            if (!barkodM) continue;
-            modelVeri.push([
-              (rm[2] || "").toString().trim(),
-              (rm[5] || "").toString().trim(),
-              (rm[7] || "").toString().trim(),
-              barkodM
-            ]);
-          }
+        if (c.barkod === undefined || c.stokKodu === undefined) {
+          throw new Error("Yanlış dosya seçilmiş olabilir! 'Barkod' veya 'Stok Kodu' başlığı bulunamadı.");
         }
 
-        durum.innerText = "☁️ Aktarılıyor, eşleştiriliyor ve 30 günden eski sorgular temizleniyor...";
-        var res = await apiCall("adminVeriGuncelle", [aktifAdminPin, anaVeri, modelVeri]);
+        var anaVeri = [];
+        for (var i = 1; i < rows.length; i++) {
+          var r = rows[i];
+          var rawBarkod = r[c.barkod];
+          if (rawBarkod === null || rawBarkod === undefined || rawBarkod === "") continue;
+          var barkod = (typeof rawBarkod === "number") ? String(Math.round(rawBarkod)) : String(rawBarkod).trim();
+          if (!barkod) continue;
+
+          var magStok = c.magMiktar !== undefined ? Math.round(sayiOku(r[c.magMiktar])) : 0;
+          var outStok = c.outMiktar !== undefined ? Math.round(sayiOku(r[c.outMiktar])) : 0;
+          var topStok = c.toplamMiktar !== undefined ? Math.round(sayiOku(r[c.toplamMiktar])) : (magStok + outStok);
+
+          var stokYeri = "-";
+          if (magStok > 0 && outStok > 0) {
+            stokYeri = "SPORJİNAL NOVADA MAĞAZA (" + magStok + ") + OUTLET (" + outStok + ")";
+          } else if (magStok > 0) {
+            stokYeri = "SPORJİNAL NOVADA MAĞAZA";
+          } else if (outStok > 0) {
+            stokYeri = "SPORJİNAL NOVADA OUTLET";
+          }
+
+          var magGiris = "-";
+          if (magStok > 0 && c.magTarih !== undefined) {
+            var mt = excelTarihFormatla(r[c.magTarih]);
+            var mh = hareketKisaAd(c.magHarKod !== undefined ? r[c.magHarKod] : "", c.magHarAcik !== undefined ? r[c.magHarAcik] : "");
+            if (mt) magGiris = mh ? (mt + " (" + mh + ")") : mt;
+          }
+
+          var outGiris = "-";
+          if (outStok > 0 && c.outTarih !== undefined) {
+            var ot = excelTarihFormatla(r[c.outTarih]);
+            var oh = hareketKisaAd(c.outHarKod !== undefined ? r[c.outHarKod] : "", c.outHarAcik !== undefined ? r[c.outHarAcik] : "");
+            if (ot) outGiris = oh ? (ot + " (" + oh + ")") : ot;
+          }
+
+          var model = (c.model !== undefined && r[c.model] !== "") ? String(r[c.model]).trim() : "-";
+
+          anaVeri.push([
+            barkod,
+            c.marka !== undefined ? String(r[c.marka] || "").trim() : "",
+            String(r[c.stokKodu] || "").trim(),
+            c.stokAdi !== undefined ? String(r[c.stokAdi] || "").trim() : "",
+            c.numara !== undefined ? String(r[c.numara] || "").trim() : "-",
+            c.reguleFiyat !== undefined ? sayiOku(r[c.reguleFiyat]) : 0,
+            c.satisFiyat !== undefined ? sayiOku(r[c.satisFiyat]) : 0,
+            topStok,
+            model || "-",
+            stokYeri,
+            magStok,
+            magGiris,
+            outStok,
+            outGiris
+          ]);
+        }
+
+        durum.innerText = "☁️ " + anaVeri.length + " ürün Google E-Tablo'ya aktarılıyor...";
+        var res = await apiCall("adminVeriGuncelle", [aktifAdminPin, anaVeri]);
 
         if (res && res.basarili) {
           durum.style.color = "#6EE7B7";
           durum.innerText = res.mesaj;
           document.getElementById("fileAnaListe").value = "";
-          document.getElementById("fileModelListe").value = "";
           if (res.saat) {
             var saatEl = document.getElementById("son-guncelleme-saat");
             if (saatEl) saatEl.innerText = res.saat;
@@ -1533,7 +1737,7 @@
         durum.innerText = "❌ Hata: " + err.message;
       } finally {
         btn.disabled = false;
-        btn.innerText = "🚀 Tabloyu Güncelle ve Eşleştir";
+        btn.innerText = "🚀 Tabloyu Güncelle";
       }
     }
   </script>
