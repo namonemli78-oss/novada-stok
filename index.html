@@ -44,7 +44,7 @@
     .nav button span { font-size: 18px; }
     .nav button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
 
-    .container { padding: 16px 12px; max-width: 640px; margin: auto; }
+    .container { padding: 16px 12px; max-width: 660px; margin: auto; }
     .page { display: none; background: var(--card-bg); padding: 20px 16px; border-radius: 14px; box-shadow: 0 8px 20px -5px rgba(0,0,0,0.08); border: 1px solid var(--border); }
     .page.active { display: block; animation: fadeIn 0.22s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -69,6 +69,12 @@
     .recent-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .recent-chip { background: var(--sub-bg); border: 1px solid var(--border); color: var(--text-main); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
     .recent-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .raf-chip { background: var(--sub-bg); border: 1px solid var(--border); color: var(--text-main); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .raf-chip.active { background: var(--primary); border-color: var(--primary); color: #FFF; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-main); cursor: pointer; margin: 8px 0 12px 0; user-select: none; }
+    .check-row input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+    .acilim-box { background: var(--sub-bg); border: 1px dashed var(--border); border-radius: 10px; padding: 11px 12px; margin-top: 10px; margin-bottom: 10px; }
 
     .search-row { display: flex; gap: 8px; }
     .search-row input { flex: 1; }
@@ -122,11 +128,11 @@
     .btn-undo { background: #FDE047; color: #1E1B4B; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 800; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
     h2 { margin-top: 0; font-size: 19px; margin-bottom: 14px; font-weight: 700; }
-    .form-group { margin-bottom: 13px; }
+    .form-group { margin-bottom: 12px; }
     label { font-weight: 600; display: block; margin-bottom: 5px; font-size: 12px; color: var(--text-muted); }
     .hint { font-size: 11px; color: var(--text-muted); display: block; margin-bottom: 10px; line-height: 1.4; }
 
-    input, textarea, select { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-size: 14px; background-color: var(--input-bg); color: var(--text-main); transition: all 0.2s; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; font-size: 14px; background-color: var(--input-bg); color: var(--text-main); transition: all 0.2s; }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2); }
 
     .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
@@ -143,12 +149,12 @@
     .button-group .btn { flex: 1; min-width: 135px; }
 
     .result-box { margin-top: 16px; padding: 14px; border-radius: 8px; background-color: var(--sub-bg); border: 1px solid var(--border); display: none; text-align: center; font-size: 14px; }
-    .table-wrapper { overflow-x: auto; margin-top: 16px; border-radius: 8px; border: 1px solid var(--border); }
+    .table-wrapper { overflow-x: auto; margin-top: 12px; border-radius: 8px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 12px; background: var(--card-bg); color: var(--text-main); }
-    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); }
     th { background-color: var(--sub-bg); font-weight: 600; color: var(--text-muted); text-transform: uppercase; font-size: 10px; }
 
-    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; background: var(--sub-bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--border); }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .filter-grid .form-group { margin-bottom: 0; }
 
     .action-tabs { display: flex; gap: 4px; margin-bottom: 14px; background: var(--sub-bg); padding: 4px; border-radius: 10px; flex-wrap: wrap; border: 1px solid var(--border); }
@@ -216,7 +222,7 @@
           <div class="role-icon">📦</div>
           <div class="role-info">
             <h3 style="color:#4F46E5;">Depo &amp; Yönetim</h3>
-            <p>Online Seri Mod, Akıllı Analiz / Excel, Lokasyon Ekleme, Raf İçeriği ve Transfer. (PIN Gerektirir)</p>
+            <p>Online Seri Mod, Depo &amp; Açılım Bulucu / Excel, Lokasyon Ekleme, Raf İçeriği ve Transfer. (PIN Gerektirir)</p>
           </div>
         </div>
       </div>
@@ -271,60 +277,118 @@
 
     <!-- 3. ANALİZ PANELİ -->
     <div id="page-analiz-panel" class="page">
-      <h2>📈 Akıllı Mağaza Analizi</h2>
-      <div class="filter-grid">
-        <div class="form-group"><label>Marka:</label>
-          <input type="text" id="ortak-marka" placeholder="Tümü..." list="marka-list">
-          <datalist id="marka-list"><option value="NIKE"><option value="ADIDAS"><option value="PUMA"><option value="SKECHERS"><option value="VANS"></datalist>
-        </div>
-        <div class="form-group"><label>Stok Yeri:</label>
-          <input type="text" id="ortak-stokyeri" placeholder="Tümü..." list="stokyeri-list">
-          <datalist id="stokyeri-list">
-            <option value="SPORJİNAL NOVADA OUTLET">
-            <option value="SPORJİNAL NOVADA MAĞAZA">
-          </datalist>
-        </div>
-        <div class="form-group"><label>Ürün Grubu:</label>
-          <select id="ortak-grup">
-            <option value="TÜMÜ">Tümü</option>
-            <option value="AYAKKABI">Ayakkabı</option>
-            <option value="TEKSTİL">Tekstil</option>
-            <option value="AKSESUAR">Aksesuar</option>
-          </select>
-        </div>
-      </div>
+      <h2>📈 Depo &amp; Mağaza Analizi</h2>
+
+      <datalist id="marka-list">
+        <option value="adidas"><option value="Nike"><option value="Puma"><option value="Skechers">
+        <option value="New Balance"><option value="Crocs"><option value="Salomon"><option value="Jack & Jones">
+        <option value="The North Face"><option value="Lacoste"><option value="VANS"><option value="BroCode">
+        <option value="ONLY"><option value="Only & Sons"><option value="Converse">
+      </datalist>
 
       <div class="action-tabs">
-        <div id="tab-filtre" class="action-tab active-filtre" onclick="switchAnaliz('filtre')">🔎 FİLTRELE</div>
+        <div id="tab-filtre" class="action-tab active-filtre" onclick="switchAnaliz('filtre')">🔎 DEPO &amp; AÇILIM</div>
         <div id="tab-eksik" class="action-tab" onclick="switchAnaliz('eksik')">🛒 EKSİK BUL</div>
         <div id="tab-olu" class="action-tab" onclick="switchAnaliz('olu')">⏳ ÖLÜ STOK</div>
         <div id="tab-stokyeri" class="action-tab" onclick="switchAnaliz('stokyeri')">🏢 STOK YERİ</div>
       </div>
 
+      <!-- SEKME 1: DEPO & AÇILIM BULUCU -->
       <div id="content-filtre" class="action-content active">
-        <h3 style="margin-top:0; font-size:14px; color:#10B981;">Akıllı Reyon Dizilimi</h3>
-        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
-          <div class="form-group"><label>Depo:</label><select id="filtre-depo"></select></div>
-          <div class="form-group"><label>Lokasyon:</label><input type="text" id="filtre-lokasyon" placeholder="Tümü"></div>
+        <h3 style="margin-top:0; margin-bottom:10px; font-size:14px; color:#10B981;">🔎 Depo &amp; Açılım Bulucu</h3>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Marka:</label>
+            <input type="text" id="acilim-marka" placeholder="Tümü (Örn: Nike)" list="marka-list">
+          </div>
+          <div class="form-group">
+            <label>Ürün Grubu:</label>
+            <select id="acilim-grup">
+              <option value="TUMU">Tümü</option>
+              <option value="AYAKKABI" selected>👟 Ayakkabı</option>
+              <option value="TEKSTIL">👕 Tekstil &amp; Aksesuar</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>İndirim Durumu:</label>
-          <select id="filtre-indirim">
-            <option value="TÜMÜ">Fark Etmez</option>
-            <option value="INDIRIMLI" selected>🔥 Sadece İndirimli</option>
-            <option value="INDIRIMSIZ">✨ İndirimsiz (Yeni Sezon)</option>
-          </select>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Numara / Beden (virgülle çoklu):</label>
+            <input type="text" id="acilim-numara" placeholder="Tümü (Örn: 37 veya 37, 38)">
+          </div>
+          <div class="form-group">
+            <label>İndirim Durumu:</label>
+            <select id="acilim-indirim">
+              <option value="TÜMÜ">Fark Etmez</option>
+              <option value="INDIRIMLI">🔥 Sadece İndirimli</option>
+              <option value="INDIRIMSIZ">✨ Sadece İndirimsiz (Sezon)</option>
+            </select>
+          </div>
         </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="acilim-akilli-numara" checked>
+          <span>Akıllı numara eşleştir <span style="color:var(--text-muted); font-weight:500;">(37 yazınca adidas 4-, Puma 4, Nike 6.5/5Y de gelsin)</span></span>
+        </label>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Depo:</label>
+            <select id="filtre-depo"></select>
+          </div>
+          <div class="form-group">
+            <label>Lokasyon:</label>
+            <input type="text" id="filtre-lokasyon" placeholder="Tümü (Örn: A-01)">
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label>Stok Yeri:</label>
+            <select id="acilim-stokyeri">
+              <option value="TÜMÜ">Tümü (Mağaza + Outlet)</option>
+              <option value="MAGAZA">🏬 Sadece Mağaza</option>
+              <option value="OUTLET">🏷️ Sadece Outlet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sıralama:</label>
+            <select id="acilim-sirala">
+              <option value="RAF" selected>📍 Raf Sırasına Göre</option>
+              <option value="REYONSUZ">🆕 Reyonda Olmayan Önce</option>
+              <option value="INDIRIM">🔥 En Yüksek İndirimden</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="acilim-box">
+          <div class="filter-grid" style="margin-bottom:6px; align-items:center;">
+            <label class="check-row" style="margin:0;">
+              <input type="checkbox" id="acilim-tek-model">
+              <span>🎯 Açılım Modu <small style="display:block; color:var(--text-muted); font-weight:500;">Her modelden en fazla 1 adet</small></span>
+            </label>
+            <div class="form-group">
+              <label>Adet Limiti (Opsiyonel):</label>
+              <input type="number" id="acilim-limit" min="1" placeholder="Tümü (Örn: 30)">
+            </div>
+          </div>
+        </div>
+
         <div class="button-group">
-          <button class="btn btn-success" onclick="filtreliListeGetir(false)">Ekranda Göster</button>
-          <button class="btn btn-excel" onclick="filtreliListeGetir(true)">📥 Excel İndir</button>
+          <button class="btn btn-success" onclick="depoAcilimGetir(false)">🔍 Listeyi Getir</button>
+          <button class="btn btn-excel" onclick="depoAcilimGetir(true)">📥 Excel İndir</button>
         </div>
         <div id="filtre-sonuc"></div>
       </div>
 
+      <!-- SEKME 2: EKSİK BUL -->
       <div id="content-eksik" class="action-content">
-        <h3 style="margin-top:0; font-size:14px; color:#F59E0B;">Reyon Eksiklerini Bul</h3>
-        <div class="form-group"><label>Hangi Depoya Bakılsın?:</label><select id="eksik-depo"></select></div>
+        <h3 style="margin-top:0; font-size:14px; color:#F59E0B;">🛒 Reyon Eksiklerini Bul</h3>
+        <div class="filter-grid">
+          <div class="form-group"><label>Depo:</label><select id="eksik-depo"></select></div>
+          <div class="form-group"><label>Marka:</label><input type="text" id="eksik-marka" placeholder="Tümü..." list="marka-list"></div>
+        </div>
         <div class="button-group">
           <button class="btn btn-warning" onclick="eksikTamamlamaGetir(false)">Ekranda Göster</button>
           <button class="btn btn-excel" onclick="eksikTamamlamaGetir(true)">📥 Excel İndir</button>
@@ -332,15 +396,16 @@
         <div id="eksik-sonuc"></div>
       </div>
 
+      <!-- SEKME 3: ÖLÜ STOK -->
       <div id="content-olu" class="action-content">
-        <h3 style="margin-top:0; font-size:14px; color:#7C3AED;">Unutulan Stok Radarı</h3>
-        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
+        <h3 style="margin-top:0; font-size:14px; color:#7C3AED;">⏳ Unutulan Stok Radarı</h3>
+        <div class="filter-grid">
           <div class="form-group"><label>Depo:</label><select id="olu-depo"></select></div>
           <div class="form-group"><label>Lokasyon:</label><input type="text" id="olu-lokasyon" placeholder="Tümü"></div>
         </div>
-        <div class="form-group">
-          <label>Kaç Gündür Hareketsiz?:</label>
-          <input type="number" id="olu-gun" value="20" min="1">
+        <div class="filter-grid">
+          <div class="form-group"><label>Marka:</label><input type="text" id="olu-marka" placeholder="Tümü..." list="marka-list"></div>
+          <div class="form-group"><label>Kaç Gündür Hareketsiz?:</label><input type="number" id="olu-gun" value="20" min="1"></div>
         </div>
         <div class="button-group">
           <button class="btn btn-purple" onclick="oluStokGetir(false)">Ekranda Göster</button>
@@ -349,6 +414,7 @@
         <div id="olu-sonuc"></div>
       </div>
 
+      <!-- SEKME 4: STOK YERİ -->
       <div id="content-stokyeri" class="action-content">
         <h3 style="margin-top:0; font-size:14px; color:#2563EB;">🏢 Hata ve Stok Yeri Yakalama</h3>
         <div class="form-group"><label>Depo Seçimi:</label><select id="ozel-depo"></select></div>
@@ -400,7 +466,7 @@
       </div>
       <div id="content-transfer" class="action-content">
         <span class="hint">Yukarıdaki <b>Kaynak Depo &amp; Lokasyon</b>'dan aşağıdaki yeni rafa tek hamlede taşıyın.</span>
-        <div class="filter-grid" style="border:none; padding:0; background:transparent;">
+        <div class="filter-grid">
           <div class="form-group"><label>Hedef Depo:</label><select id="transfer-hedef-depo"></select></div>
           <div class="form-group"><label>Hedef Lokasyon:</label><input type="text" id="transfer-hedef-lokasyon" placeholder="Örn: B-04"></div>
         </div>
@@ -613,6 +679,8 @@
     var aktifBedenler = [];
     var html5QrCode = null;
     var kameraAktif = false;
+    var sonAcilimVerisi = null;
+    var seciliAcilimRafi = "TUMU";
 
     function loadingHtml(mesaj) {
       return "<div class='loading-box'><div class='spinner'></div><span>" + mesaj + "</span></div>";
@@ -1048,7 +1116,6 @@
           ekran.className = 'giant-display giant-error'; ekran.innerText = "YOK";
           document.getElementById('online-son-islem').innerText = "Lokasyonda Yok: " + barkod;
 
-          // Lokasyonda yoksa son giriş tarihini ve depo bilgisini getir
           bilgiDiv.style.display = 'block';
           bilgiDiv.innerHTML = "<div class='online-info-card' style='color:var(--text-muted);'>⏳ Ürün ve son giriş tarihi kontrol ediliyor...</div>";
 
@@ -1166,39 +1233,116 @@
       } else { alert("Hatalı PIN!"); }
     }
 
-    function filtreliListeGetir(excelMi) {
-      var depo = document.getElementById("filtre-depo").value; var lokasyon = document.getElementById("filtre-lokasyon").value;
-      var indirimTipi = document.getElementById("filtre-indirim").value; var marka = document.getElementById("ortak-marka").value;
-      var grup = document.getElementById("ortak-grup").value;
-      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
+    // ---------------- YENİ DEPO & AÇILIM BULUCU ----------------
+    function depoAcilimGetir(excelMi) {
+      var filtre = {
+        marka: document.getElementById("acilim-marka").value.trim(),
+        grup: document.getElementById("acilim-grup").value,
+        numara: document.getElementById("acilim-numara").value.trim(),
+        akilliNumara: document.getElementById("acilim-akilli-numara").checked,
+        depo: document.getElementById("filtre-depo").value,
+        lokasyon: document.getElementById("filtre-lokasyon").value.trim(),
+        stokYeri: document.getElementById("acilim-stokyeri").value,
+        indirim: document.getElementById("acilim-indirim").value,
+        sirala: document.getElementById("acilim-sirala").value,
+        tekModel: document.getElementById("acilim-tek-model").checked,
+        limit: parseInt(document.getElementById("acilim-limit").value) || 0,
+        excelMi: !!excelMi
+      };
 
       var resDiv = document.getElementById("filtre-sonuc");
-      resDiv.innerHTML = loadingHtml("Filtreleniyor...");
+      resDiv.innerHTML = loadingHtml("Depo ve raflar taranıyor...");
 
-      apiCall("getFiltreliStok", [depo, lokasyon, indirimTipi, marka, grup, stokYeri, excelMi]).then(function(data) {
-        if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Ürün bulunamadı.</div>"; return; }
+      apiCall("getDepoAcilimRaporu", [filtre]).then(function(data) {
         if (excelMi) {
-          indirExcel(data, "Filtreli_Liste"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
-        } else {
-          var html = "<span class='hint' style='color:#10B981; font-weight:600; text-align:right;'>İlk " + data.length + " sonuç</span>";
-          html += "<div class='table-wrapper'><table><tr><th>Ürün &amp; Adres</th><th>İnd. / Fiyat</th></tr>";
-          for (var i = 0; i < data.length; i++) {
-            html += "<tr><td><b>" + data[i].model + "</b> <span style='color:var(--text-muted)'>(No: " + data[i].beden + ")</span><br><span style='color:#10B981; font-weight:600; font-size:11px;'>📍 " + data[i].bulunduguYer + "</span></td><td><span style='color:#EF4444; font-weight:bold;'>" + data[i].indirim + "</span><br>" + data[i].fiyat + "</td></tr>";
+          if (!data || data.length <= 1) {
+            resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Bu kriterlere uygun ürün bulunamadı.</div>";
+            return;
           }
-          html += "</table></div>"; resDiv.innerHTML = html;
+          indirExcel(data, "Depo_Acilim_Listesi");
+          resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981; font-weight:700;'>✅ Excel İndirildi (" + (data.length - 1) + " satır)!</div>";
+          return;
         }
-      }).catch(function(err) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>"; });
+
+        if (!data || !data.liste || data.liste.length === 0) {
+          sonAcilimVerisi = null;
+          resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444; font-weight:700;'>Bu kriterlere uygun lokasyonlu ürün bulunamadı.</div>";
+          return;
+        }
+
+        sonAcilimVerisi = data;
+        seciliAcilimRafi = "TUMU";
+        renderAcilimSonuc();
+      }).catch(function(err) {
+        resDiv.innerHTML = "<div class='result-box' style='display:block; color:#EF4444;'>Hata: " + escHtml(err.message) + "</div>";
+      });
+    }
+
+    function acilimRafSec(rafAdi) {
+      seciliAcilimRafi = rafAdi;
+      renderAcilimSonuc();
+    }
+
+    function renderAcilimSonuc() {
+      var resDiv = document.getElementById("filtre-sonuc");
+      if (!sonAcilimVerisi) return;
+
+      var d = sonAcilimVerisi;
+      var liste = seciliAcilimRafi === "TUMU"
+        ? d.liste
+        : d.liste.filter(function(x) { return x.rafAnahtar === seciliAcilimRafi; });
+
+      var html = "<div style='margin-top:14px; padding:10px 12px; border-radius:9px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.3); font-size:12px; font-weight:700; color:#10B981;'>";
+      html += "📦 Toplam " + d.toplamAdet + " Adet &nbsp;•&nbsp; " + d.benzersizModel + " Farklı Model &nbsp;•&nbsp; " + d.rafOzeti.length + " Rafta";
+      if (d.toplamSatir > d.liste.length) {
+        html += " <span style='color:var(--text-muted); font-weight:500;'>(Ekranda ilk " + d.liste.length + " satır; tamamı için Excel İndir)</span>";
+      }
+      html += "</div>";
+
+      // Tıklanabilir Raf Özeti
+      if (d.rafOzeti && d.rafOzeti.length > 0) {
+        html += "<div style='margin-top:10px; font-size:11px; font-weight:700; color:var(--text-muted);'>📍 Raf Özeti (filtrelemek için rafa dokun):</div>";
+        html += "<div class='recent-wrap' style='margin-top:6px;'>";
+        html += "<span class='raf-chip " + (seciliAcilimRafi === "TUMU" ? "active" : "") + "' onclick='acilimRafSec(\"TUMU\")'>Tümü (" + d.toplamAdet + ")</span>";
+        for (var r = 0; r < d.rafOzeti.length; r++) {
+          var rf = d.rafOzeti[r];
+          var cls = seciliAcilimRafi === rf.raf ? "active" : "";
+          html += "<span class='raf-chip " + cls + "' onclick='acilimRafSec(\"" + escHtml(rf.raf) + "\")'>" + escHtml(rf.raf) + " (" + rf.adet + ")</span>";
+        }
+        html += "</div>";
+      }
+
+      html += "<div class='table-wrapper'><table><tr><th>Ürün / Beden</th><th>İnd. / Fiyat</th><th>Depo &amp; Raf</th></tr>";
+      for (var i = 0; i < liste.length; i++) {
+        var x = liste[i];
+        var euNot = (x.euEtiket && x.euEtiket !== x.numara) ? " <span style='color:var(--primary); font-weight:700;'>(EU " + escHtml(x.euEtiket) + ")</span>" : "";
+        var reyonBadge = x.reyonAdet <= 0
+          ? "<span style='color:#EF4444; font-weight:700;'>Reyon: 0</span>"
+          : "<span style='color:#10B981; font-weight:700;'>Reyon: " + x.reyonAdet + "</span>";
+        var indMetin = x.indirim > 0
+          ? "<span style='color:#EF4444; font-weight:800;'>%" + x.indirim + "</span>"
+          : "<span style='color:#2563EB; font-weight:700;'>Sezon</span>";
+        var syRenk = x.stokYeriKisa === "Outlet" ? "#EA580C" : (x.stokYeriKisa === "Mağaza" ? "#2563EB" : "#7C3AED");
+
+        html += "<tr>";
+        html += "<td><b>" + escHtml(x.marka) + " " + escHtml(x.stokAdi) + "</b><br>"
+          + "<span style='font-size:11px;'>No: <b>" + escHtml(x.numara) + "</b>" + euNot + " &nbsp;•&nbsp; " + reyonBadge + "</span><br>"
+          + "<span style='font-size:10px; color:var(--text-muted);'>" + escHtml(x.stokKodu) + " &nbsp;|&nbsp; <b style='color:" + syRenk + ";'>" + escHtml(x.stokYeriKisa) + "</b></span></td>";
+        html += "<td style='white-space:nowrap;'>" + indMetin + "<br><b>" + escHtml(x.fiyat) + " TL</b></td>";
+        html += "<td><b style='color:#10B981;'>📍 " + escHtml(x.lokasyon) + "</b><br><span style='font-size:10px; color:var(--text-muted);'>" + escHtml(x.depo) + "</span><br><b style='font-size:11px;'>" + x.adet + " Ad.</b></td>";
+        html += "</tr>";
+      }
+      html += "</table></div>";
+      resDiv.innerHTML = html;
     }
 
     function eksikTamamlamaGetir(excelMi) {
-      var depo = document.getElementById("eksik-depo").value; var marka = document.getElementById("ortak-marka").value;
-      var grup = document.getElementById("ortak-grup").value;
-      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
-
+      var depo = document.getElementById("eksik-depo").value;
+      var marka = document.getElementById("eksik-marka").value;
       var resDiv = document.getElementById("eksik-sonuc");
       resDiv.innerHTML = loadingHtml("Reyon eksikleri analiz ediliyor...");
 
-      apiCall("getEksikTamamlama", [depo, marka, grup, stokYeri, excelMi]).then(function(data) {
+      apiCall("getEksikTamamlama", [depo, marka, "TÜMÜ", "TÜMÜ", excelMi]).then(function(data) {
         if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>Reyonda eksik yok.</div>"; return; }
         if (excelMi) {
           indirExcel(data, "Reyon_Eksikleri"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
@@ -1215,17 +1359,17 @@
     }
 
     function oluStokGetir(excelMi) {
-      var gun = document.getElementById("olu-gun").value; var seciliDepo = document.getElementById("olu-depo").value;
-      var seciliLokasyon = document.getElementById("olu-lokasyon").value; var marka = document.getElementById("ortak-marka").value;
-      var grup = document.getElementById("ortak-grup").value;
-      var stokYeri = document.getElementById("ortak-stokyeri") ? document.getElementById("ortak-stokyeri").value : "TÜMÜ";
+      var gun = document.getElementById("olu-gun").value;
+      var seciliDepo = document.getElementById("olu-depo").value;
+      var seciliLokasyon = document.getElementById("olu-lokasyon").value;
+      var marka = document.getElementById("olu-marka").value;
 
       if (!gun || gun < 1) { alert("Gün sayısı girin."); return; }
 
       var resDiv = document.getElementById("olu-sonuc");
       resDiv.innerHTML = loadingHtml("Ölü stok taranıyor...");
 
-      apiCall("getOluStok", [gun, seciliDepo, seciliLokasyon, marka, grup, stokYeri, excelMi]).then(function(data) {
+      apiCall("getOluStok", [gun, seciliDepo, seciliLokasyon, marka, "TÜMÜ", "TÜMÜ", excelMi]).then(function(data) {
         if (data.length === (excelMi ? 1 : 0)) { resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>Ölü stok yok.</div>"; return; }
         if (excelMi) {
           indirExcel(data, "Olu_Stok_Raporu"); resDiv.innerHTML = "<div class='result-box' style='display:block; color:#10B981;'>✅ Excel İndirildi!</div>";
